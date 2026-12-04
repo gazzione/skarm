@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klassrummet 📺</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.88);
+      --card-border: rgba(255, 255, 255, 0.2);
+      --header-bg: rgba(15, 23, 42, 0.85);
+      --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.2);
+      --radius: 20px;
+      --font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+    }
+    body.theme-light {
+      --bg-gradient: linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(15, 23, 42, 0.15);
+      --header-bg: rgba(241, 245, 249, 0.95);
+      --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.15);
+    }
+    body.theme-warm {
+      --bg-gradient: linear-gradient(145deg, #2d1f18 0%, #1c130e 100%);
+      --card-bg: rgba(45, 33, 27, 0.9);
+      --card-border: rgba(251, 146, 60, 0.35);
+      --header-bg: rgba(28, 19, 14, 0.9);
+      --text-main: #ffedd5;
+      --text-muted: #fdba74;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.25);
+    }
+    body.theme-soft {
+      --bg-gradient: linear-gradient(145deg, #2a3439 0%, #1d2528 100%);
+      --card-bg: rgba(46, 56, 61, 0.9);
+      --card-border: rgba(167, 243, 208, 0.3);
+      --header-bg: rgba(30, 40, 44, 0.9);
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      --text-main: #ecfdf5;
+      --text-muted: #a7f3d0;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.2);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      height: 100vh; height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* BAKGRUNDSLAGER */
+    #bg-video-container { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; display: none; background: #000; }
+    #bg-video-container video { width: 100vw; height: 100vh; object-fit: cover; }
+    #bg-layer { position: fixed; inset: 0; z-index: 0; display: none; background-size: cover; background-position: center; pointer-events: none; }
+    #bg-dim { position: fixed; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    input[type=range] { accent-color: var(--accent); }
+
+    .menu-toggle-float {
+      position: fixed; top: 12px; left: 16px; z-index: 40000; width: 42px; height: 42px; border-radius: 12px;
+      border: 1.5px solid var(--card-border); background: var(--card-bg); backdrop-filter: blur(20px); color: var(--text-main);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; font-weight: 800;
+      box-shadow: var(--card-shadow); transition: all 0.2s ease;
+    }
+    .menu-toggle-float:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center; padding: 16px 28px 16px 70px;
+      background: var(--header-bg); border-bottom: 2px solid var(--card-border); z-index: 30000; gap: 16px;
+      backdrop-filter: blur(20px); transition: all 0.3s ease; position: relative;
+    }
+    header.collapsed { transform: translateY(-100%); padding: 0 28px 0 70px; border-bottom: none; height: 0; overflow: hidden; }
+    header h1 { font-size: 26px; font-weight: 800; color: var(--text-main); cursor: pointer; border-radius: 10px; padding: 4px 8px; white-space: nowrap; }
+    header h1:hover { background: rgba(0, 0, 0, 0.05); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .menu-bar-collapsible { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+
+    .toggle-btn {
+      padding: 10px 16px; font-size: 13px; font-weight: 700; border-radius: 12px; border: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.04); color: var(--text-muted); cursor: pointer; transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 6px; position: relative;
+    }
+    .toggle-btn:hover { background: rgba(0,0,0,0.08); color: var(--text-main); }
+    .toggle-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text-main); }
+    .toggle-btn.primary { background: var(--accent); color: #fff; font-weight: 800; border: none; }
+
+    .workspace { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; z-index: 10; }
+
+    .widget {
+      position: absolute; background: var(--card-bg); border: 1.5px solid var(--card-border);
+      border-radius: var(--radius); backdrop-filter: blur(24px); padding: 16px;
+      display: flex; flex-direction: column; box-shadow: var(--card-shadow);
+      overflow: auto; min-width: 200px; min-height: 150px; container-type: size; z-index: 100;
+    }
+    .widget.fullscreen {
+      position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important;
+      z-index: 25000 !important; border-radius: 0 !important;
+    }
+    .widget.timer-done { animation: timerFlash 1s ease-in-out infinite; }
+    @keyframes timerFlash {
+      0%, 100% { box-shadow: var(--card-shadow); border-color: var(--card-border); }
+      50% { box-shadow: 0 0 0 6px #ef4444, 0 0 60px rgba(239,68,68,0.7); border-color: #ef4444; }
+    }
+
+    .widget-header {
+      display: flex; justify-content: space-between; align-items: center; cursor: move; padding: 10px 14px;
+      margin: -16px -16px 14px -16px; background: rgba(0, 0, 0, 0.08); border-bottom: 1.5px solid var(--card-border);
+      border-top-left-radius: var(--radius); border-top-right-radius: var(--radius); user-select: none; gap: 12px;
+      touch-action: none;
+    }
+    body.locked .widget-header { cursor: default; }
+    .widget-title { font-size: clamp(12px, 4cqw, 16px); font-weight: 800; color: var(--text-main); letter-spacing: 0.3px; white-space: nowrap; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+
+    .resize-handle {
+      position: absolute; right: 3px; bottom: 3px; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; z-index: 300; opacity: 0.55;
+      background: linear-gradient(135deg, transparent 52%, var(--text-muted) 52%, var(--text-muted) 60%, transparent 60%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%);
+    }
+    .resize-handle:hover { opacity: 1; }
+    body.locked .resize-handle, .widget.fullscreen .resize-handle { display: none; }
+
+    .btn-row { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; width: 100%; position: relative; }
+    .btn {
+      flex: 1; min-width: 0; padding: clamp(6px, 2cqh, 12px) clamp(4px, 1cqw, 8px); border: 1px solid var(--card-border); border-radius: 10px;
+      font-size: clamp(10px, 2.8cqw, 14px); font-weight: 700; cursor: pointer; color: var(--text-main); background: rgba(0,0,0,0.04);
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; position: relative;
+    }
+    .btn:hover { background: rgba(0,0,0,0.1); }
+    .btn-primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 800; }
+    .btn-primary:hover { background: var(--accent); filter: brightness(1.1); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #ef4444; }
+    .btn-compact { padding: 4px 10px !important; font-size: 12px !important; border-radius: 8px !important; flex: 0 0 auto; }
+
+    .mini-check { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+    .mini-select { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.05); color: var(--text-main); font-size: 12px; font-weight: 700; max-width: 160px; }
+    .mini-select option { background: #1e293b; color: #f8fafc; }
+    body.theme-light .mini-select option { background: #fff; color: #0f172a; }
+
+    /* TIMER */
+    .timer-container { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; width: 100%; min-height: 0; }
+    .timer-inputs { display: flex; align-items: center; justify-content: center; gap: 2cqw; margin: 6px 0; width: 100%; }
+    .timer-input {
+      width: clamp(60px, 30cqw, 240px); height: clamp(45px, 25cqh, 160px); font-size: clamp(28px, 18cqw, 120px);
+      font-weight: 800; font-family: monospace; text-align: center; background: rgba(0,0,0,0.05);
+      border: 1.5px solid var(--card-border); border-radius: 16px; color: var(--accent); outline: none;
+    }
+    .timer-input:read-only { border-color: transparent; }
+    .timer-colon { font-size: clamp(30px, 12cqw, 100px); color: var(--accent); font-weight: 800; }
+    .timer-canvas-box { width: clamp(100px, 50cqh, 450px); height: clamp(100px, 50cqh, 450px); display: flex; align-items: center; justify-content: center; }
+    .preset-row { display: flex; gap: 4px; width: 100%; margin-bottom: 6px; flex-wrap: wrap; }
+    .preset-row .btn { padding: 4px 2px; font-size: clamp(10px, 2.6cqw, 13px); }
+
+    /* KLOCKA */
+    .clock-display { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; width: 100%; min-height: 0; }
+    .digital-clock { font-size: clamp(32px, 16cqw, 120px); font-weight: 900; font-family: monospace; color: var(--accent); }
+    .clock-date { font-size: clamp(14px, 4.5cqw, 36px); font-weight: 700; color: var(--text-muted); margin-top: 6px; text-transform: capitalize; }
+
+    /* SLUMPA */
+    .rand-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+    .result-box {
+      font-size: clamp(16px, 5cqw, 28px); font-weight: 700; text-align: center; padding: 12px;
+      background: rgba(0,0,0,0.05); border-radius: 16px; border: 1.5px solid var(--card-border); margin: 8px 0; flex: 1;
+      overflow-y: auto; color: var(--text-main); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0;
+    }
+    .big-result { font-size: clamp(22px, 8cqw, 56px); font-weight: 800; color: var(--accent); }
+    .big-result.rolling { opacity: 0.45; }
+    .result-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 6px; }
+    .group-card { background: rgba(0,0,0,0.06); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--card-border); text-align: left; font-size: clamp(13px, 3.4cqw, 20px); }
+    .num-input-inline { width: clamp(30px, 6cqw, 46px); padding: 3px 2px; font-size: clamp(10px, 2.5cqw, 13px); font-weight: 700; text-align: center; border-radius: 6px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.05); color: var(--text-main); outline: none; }
+
+    /* ARBETSRO & TRAFIKLJUS */
+    .work-modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; width: 100%; }
+    .mode-btn {
+      padding: 12px 6px; border-radius: 14px; border: 1.5px solid var(--card-border); background: rgba(0,0,0,0.03);
+      color: var(--text-muted); font-weight: 800; cursor: pointer; text-align: center; font-size: clamp(14px, 6cqw, 42px);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mode-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text-main); }
+    .traffic-light-container {
+      display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: space-evenly;
+      background: rgba(0,0,0,0.05); padding: 12px; border-radius: 24px; width: 100%; flex: 1; border: 1.5px solid var(--card-border); overflow: hidden;
+    }
+    .t-light { width: clamp(35px, 22cqh, 180px); height: clamp(35px, 22cqh, 180px); border-radius: 50%; opacity: 0.2; cursor: pointer; border: none; transition: opacity 0.3s; }
+    .t-light.active { opacity: 1; }
+    .t-red { background: #ef4444; box-shadow: 0 0 28px rgba(239, 68, 68, 0.8); }
+    .t-yellow { background: #eab308; box-shadow: 0 0 28px rgba(234, 179, 8, 0.8); }
+    .t-green { background: #22c55e; box-shadow: 0 0 28px rgba(34, 197, 94, 0.8); }
+
+    /* LJUDMÄTARE */
+    .mic-body { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: center; text-align: center; }
+    .mic-bar-bg { width: 100%; height: clamp(24px, 14cqh, 80px); background: rgba(0,0,0,0.05); border-radius: 12px; overflow: hidden; border: 1.5px solid var(--card-border); }
+    .mic-bar-fill { height: 100%; width: 0%; background: #22c55e; transition: width 0.1s ease; }
+    .mic-row { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .mic-row input { flex: 1; }
+    #mic-status { font-size: clamp(11px, 3cqw, 14px); font-weight: 600; color: var(--text-muted); }
+
+    /* MUSIK */
+    .sound-body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+    .sound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sound-btn {
+      padding: 8px 4px; border-radius: 12px; border: 1.5px solid var(--card-border); background: rgba(0,0,0,0.03); color: var(--text-muted);
+      font-weight: 800; cursor: pointer; text-align: center; font-size: clamp(10px, 2.8cqw, 13px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: all 0.2s;
+    }
+    .sound-btn span:first-child { font-size: clamp(18px, 6cqw, 30px); }
+    .sound-btn:hover { background: rgba(0,0,0,0.08); color: var(--text-main); }
+    .sound-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text-main); }
+    .music-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+    .music-bar .btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .playlist { max-height: 110px; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 10px; padding: 4px; }
+    .pl-row { display: flex; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .pl-row:hover { background: rgba(0,0,0,0.08); }
+    .pl-row.playing { color: var(--accent); font-weight: 800; }
+    .pl-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pl-row .x { color: #ef4444; font-weight: 800; padding: 0 4px; }
+    .now-playing { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vol-row { display: flex; gap: 6px; align-items: center; margin-top: auto; }
+    .vol-row input { flex: 1; }
+
+    /* QR */
+    #qr-img-container img { width: clamp(120px, 65cqh, 350px) !important; height: clamp(120px, 65cqh, 350px) !important; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+
+    /* RITA */
+    .draw-container {
+      position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 14px; overflow: hidden; background-color: #ffffff;
+      background-image: var(--canvas-bg-image, none); background-size: var(--canvas-bg-size, 100% 20%); background-repeat: repeat;
+    }
+    .draw-canvas { background: transparent; cursor: crosshair; touch-action: none; display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+    .color-picker-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.2); cursor: pointer; transition: transform 0.15s; }
+    .color-picker-dot:hover { transform: scale(1.2); }
+    .rainbow-picker-wrapper { position: relative; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid rgba(0,0,0,0.2); }
+    .rainbow-picker-wrapper span { font-size: 12px; pointer-events: none; position: absolute; }
+    .color-picker-input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .toolbar-collapsible { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .toolbar-collapsible.collapsed { display: none; }
+    .draw-text-box {
+      position: absolute; border: 2px dashed transparent; border-radius: 8px; padding: 4px; background: transparent; resize: both; overflow: hidden;
+      width: 260px; height: 120px; min-width: 100px; min-height: 50px; display: flex; flex-direction: column; z-index: 5; cursor: move;
+      container-type: size; transition: border-color 0.2s, background-color 0.2s; touch-action: none;
+    }
+    .draw-text-box:focus-within, .draw-text-box:hover { border-color: var(--accent); background: rgba(255, 255, 255, 0.95); }
+    .draw-text-close { position: absolute; top: 2px; right: 6px; color: #64748b; font-weight: 800; cursor: pointer; font-size: 18px; z-index: 6; opacity: 0; transition: opacity 0.2s; }
+    .draw-text-box:focus-within .draw-text-close, .draw-text-box:hover .draw-text-close { opacity: 0.8; }
+    .draw-text-close:hover { color: #ef4444 !important; opacity: 1 !important; }
+    .draw-text-area {
+      flex: 1; width: 100%; height: 100%; background: transparent; border: none; outline: none; font-weight: 800; resize: none; padding: 2px;
+      line-height: 1.1; overflow: hidden; word-break: break-word; cursor: text; font-size: clamp(18px, 26cqh, 140px); color: #0f172a;
+    }
+
+    /* PLANERING */
+    .memo-container { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; }
+    .memo-textarea {
+      width: 100%; flex: 1; background: rgba(0,0,0,0.04); border: 1.5px solid var(--card-border); border-radius: 14px; color: var(--text-main);
+      padding: 16px; outline: none; resize: none; font-weight: 700; line-height: 1.25; overflow: auto; font-size: 32px;
+    }
+    .postit-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 4px; flex-shrink: 0; }
+    .postit-chip {
+      background: #fef08a; color: #713f12; font-weight: 800; font-size: 13px; padding: 6px 14px; border-radius: 10px; cursor: pointer;
+      white-space: nowrap; border: 2px solid transparent;
+    }
+    .postit-chip.active { background: #fde047; border-color: #ca8a04; }
+    .postit-chip.more { background: rgba(0,0,0,0.08); color: var(--text-muted); }
+    .plan-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-shrink: 0; }
+    #active-postit-title { font-size: clamp(11px, 3.5cqw, 14px); font-weight: 700; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .save-ind { font-size: 11px; color: #22c55e; font-weight: 800; opacity: 0; transition: opacity 0.3s; white-space: nowrap; }
+    .save-ind.show { opacity: 1; }
+    .emoji-panel { background: rgba(0,0,0,0.04); border: 1px solid var(--card-border); border-radius: 12px; padding: 6px; margin-bottom: 6px; flex-shrink: 0; }
+    .emoji-panel.collapsed { display: none; }
+    .emoji-cats { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+    .emoji-cat { flex: 0 0 auto; border: 1px solid var(--card-border); background: rgba(0,0,0,0.04); color: var(--text-muted); font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .emoji-cat.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text-main); }
+    .emoji-grid { display: flex; flex-wrap: wrap; gap: 4px; max-height: 92px; overflow-y: auto; padding-top: 2px; }
+    .emoji-btn { background: rgba(0,0,0,0.03); border: 1px solid var(--card-border); font-size: 20px; line-height: 1; cursor: pointer; padding: 5px 6px; border-radius: 8px; transition: transform 0.15s, background 0.15s; }
+    .emoji-btn:hover { background: var(--accent-soft); border-color: var(--accent); transform: scale(1.15); }
+
+    /* MODALER */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); justify-content: center; align-items: center; padding: 16px; z-index: 50000; }
+    .modal.active { display: flex; }
+    .modal-content { background: var(--card-bg); border: 2px solid var(--card-border); padding: 28px; border-radius: 24px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; color: var(--text-main); position: relative; }
+    .modal-content.wide { max-width: 760px; }
+    .modal-content h3 { margin-bottom: 16px; font-weight: 800; }
+    .setting-section { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--card-border); }
+    .setting-section:last-of-type { border-bottom: none; }
+    .setting-section h4 { font-size: 15px; margin-bottom: 8px; color: var(--accent); }
+    .modal-input, .modal-select, .modal-textarea { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--card-border); background: rgba(0,0,0,0.04); color: var(--text-main); font-size: 14px; margin-bottom: 8px; outline: none; }
+    .modal-textarea { height: 120px; resize: vertical; }
+    .modal-select option { background: #1e293b; color: #f8fafc; }
+    body.theme-light .modal-select option { background: #fff; color: #0f172a; }
+    .setup-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .setup-row .modal-input, .setup-row .modal-select { margin-bottom: 0; flex: 1; }
+    .setup-row .btn { flex: 0 0 auto; padding: 10px 14px; height: 42px; }
+    .hint { font-size: 12px; color: var(--text-muted); margin: 4px 0 10px; line-height: 1.4; }
+
+    .bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .bg-section-title { grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: var(--accent); margin-top: 6px; }
+    .bg-tile { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; border: 2px solid var(--card-border); background-size: cover; background-position: center; cursor: pointer; overflow: hidden; display: flex; align-items: flex-end; }
+    .bg-tile.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .bg-tile .lbl { background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 6px; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bg-tile .del { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: 800; }
+
+    .lib-row { display: flex; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 8px; background: rgba(0,0,0,0.04); }
+    .lib-row.active { border-color: var(--accent); }
+    .lib-row .btn { flex: 0 0 auto; }
+    .lib-info { flex: 1; min-width: 0; cursor: pointer; }
+    .lib-title { font-weight: 800; }
+    .lib-meta, .lib-snip { font-size: 12px; color: var(--text-muted); }
+    .lib-snip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .att-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+    .att-chip { padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent-soft); font-weight: 700; cursor: pointer; color: var(--text-main); font-size: 15px; }
+    .att-chip.absent { background: transparent; border-color: var(--card-border); opacity: 0.5; text-decoration: line-through; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--card-bg); border: 1.5px solid var(--accent);
+      color: var(--text-main); padding: 12px 20px; border-radius: 14px; z-index: 60000; opacity: 0; transition: all 0.3s; font-weight: 700;
+      box-shadow: var(--card-shadow); max-width: 90vw; pointer-events: none; backdrop-filter: blur(20px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body class="theme-modern">
+
+  <div id="bg-video-container"><video id="bg-video" autoplay muted loop playsinline></video></div>
+  <div id="bg-layer"></div>
+  <div id="bg-dim"></div>
+
+  <button class="menu-toggle-float" id="toggle-main-menu-btn" onclick="toggleMainMenu()" title="Dölj/Visa meny">▲</button>
+
+  <header id="main-header">
+    <h1 id="app-title" onclick="editAppTitle()" title="Klicka för att ändra rubrik">Klassrummet 📺</h1>
+    <div class="header-right">
+      <div class="menu-bar-collapsible" id="main-menu-bar">
+        <button class="toggle-btn" onclick="openBgModal()">🖼️ Bakgrund</button>
+        <button class="toggle-btn active" id="btn-w-timer" onclick="toggleWidget('w-timer')">⏱️ Timer</button>
+        <button class="toggle-btn active" id="btn-w-clock" onclick="toggleWidget('w-clock')">🕒 Klocka</button>
+        <button class="toggle-btn active" id="btn-w-random" onclick="toggleWidget('w-random')">🎲 Slumpa</button>
+        <button class="toggle-btn active" id="btn-w-work" onclick="toggleWidget('w-work')">🤫 Arbetsro</button>
+        <button class="toggle-btn active" id="btn-w-traffic" onclick="toggleWidget('w-traffic')">🚦 Trafikljus</button>
+        <button class="toggle-btn active" id="btn-w-mic" onclick="toggleWidget('w-mic')">🎙️ Ljudmätare</button>
+        <button class="toggle-btn active" id="btn-w-sound" onclick="toggleWidget('w-sound')">🎧 Musik</button>
+        <button class="toggle-btn active" id="btn-w-qr" onclick="toggleWidget('w-qr')">📱 QR-kod</button>
+        <button class="toggle-btn active" id="btn-w-draw" onclick="toggleWidget('w-draw')">🎨 Rita</button>
+        <button class="toggle-btn active" id="btn-w-memo" onclick="toggleWidget('w-memo')">📌 Planering</button>
+        <button class="toggle-btn" id="lock-btn" onclick="toggleLock()" title="Lås layouten så att inget flyttas av misstag">🔓</button>
+        <button class="toggle-btn" onclick="togglePageFullscreen()" title="Helskärm för hela sidan">⛶</button>
+        <button class="toggle-btn primary" onclick="openSettings()">⚙️ Inställningar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+
+    <!-- 1. TIMER -->
+    <div class="widget" id="w-timer" style="top: 10px; left: 20px; width: 340px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">⏱️ TIMER</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleTimerView()" id="timer-view-btn">Analog</button>
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-timer')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="preset-row">
+        <button class="btn" onclick="setTimerPreset(1)">1 min</button>
+        <button class="btn" onclick="setTimerPreset(3)">3</button>
+        <button class="btn" onclick="setTimerPreset(5)">5</button>
+        <button class="btn" onclick="setTimerPreset(10)">10</button>
+        <button class="btn" onclick="setTimerPreset(15)">15</button>
+        <button class="btn" onclick="setTimerPreset(20)">20</button>
+      </div>
+      <div class="timer-container" id="timer-display-container"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="toggleTimer()" id="timer-btn">Starta</button>
+        <button class="btn btn-danger" onclick="resetTimer()">Nollställ</button>
+      </div>
+    </div>
+
+    <!-- 2. KLOCKA -->
+    <div class="widget" id="w-clock" style="top: 10px; left: 380px; width: 340px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">🕒 KLOCKA</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleClockType()" id="clock-type-btn">Analog</button>
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-clock')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="clock-display" id="clock-display-container"></div>
+    </div>
+
+    <!-- 3. SLUMPA & GRUPPER -->
+    <div class="widget" id="w-random" style="top: 10px; left: 740px; width: 520px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">🎲 SLUMPA & GRUPPER</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-random')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="rand-top">
+        <select id="class-select" class="mini-select" onchange="setActiveClass(this.value)" title="Välj klass"></select>
+        <button class="btn btn-compact" onclick="openAttendance()" title="Markera frånvarande">🙋 Närvaro <span id="present-count"></span></button>
+        <label class="mini-check" title="Samma elev dras inte igen förrän alla har dragits"><input type="checkbox" id="norepeat" onchange="setNoRepeat(this.checked)"> Utan upprepning</label>
+      </div>
+      <div class="result-box" id="random-result"><span style="color:var(--text-muted); font-size:16px;">Välj alternativ nedan</span></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="pickStudent()">Dra <input type="number" id="student-count" class="num-input-inline" value="1" min="1" max="10" onclick="event.stopPropagation()"> elev</button>
+        <button class="btn btn-primary" onclick="makeGroups()">👥 <input type="number" id="group-size" class="num-input-inline" value="3" min="1" max="15" onclick="event.stopPropagation()"> /grp</button>
+        <button class="btn" onclick="rollDice()">🎲</button>
+        <button class="btn" onclick="flipCoin()">🪙</button>
+        <button class="btn" onclick="randomNumber()">🎯 <input type="number" id="rand-min" class="num-input-inline" value="1" onclick="event.stopPropagation()">-<input type="number" id="rand-max" class="num-input-inline" value="100" onclick="event.stopPropagation()"></button>
+      </div>
+    </div>
+
+    <!-- 4. ARBETSRO -->
+    <div class="widget" id="w-work" style="top: 350px; left: 20px; width: 340px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">🤫 ARBETSRO</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-work')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="work-modes">
+        <button class="mode-btn" data-mode="tyst" onclick="setMode('tyst')">🤫 Tyst</button>
+        <button class="mode-btn" data-mode="viska" onclick="setMode('viska')">💬 Viska</button>
+        <button class="mode-btn" data-mode="grupp" onclick="setMode('grupp')">👥 Grupp</button>
+        <button class="mode-btn" data-mode="kompis" onclick="setMode('kompis')">🙋‍♂️ Kompis</button>
+      </div>
+    </div>
+
+    <!-- 5. TRAFIKLJUS -->
+    <div class="widget" id="w-traffic" style="top: 350px; left: 380px; width: 200px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">🚦 TRAFIKLJUS</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-traffic')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="traffic-light-container">
+        <button class="t-light t-red" data-color="red" onclick="setTrafficLight('red')" aria-label="Rött"></button>
+        <button class="t-light t-yellow" data-color="yellow" onclick="setTrafficLight('yellow')" aria-label="Gult"></button>
+        <button class="t-light t-green" data-color="green" onclick="setTrafficLight('green')" aria-label="Grönt"></button>
+      </div>
+    </div>
+
+    <!-- 6. LJUDMÄTARE -->
+    <div class="widget" id="w-mic" style="top: 350px; left: 600px; width: 320px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">🎙️ LJUDMÄTARE</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-mic')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="mic-body">
+        <button class="btn btn-primary" id="mic-btn" onclick="toggleMic()" style="flex:0 0 auto;">Starta mic 🎤</button>
+        <div class="mic-bar-bg"><div class="mic-bar-fill" id="mic-fill"></div></div>
+        <div class="mic-row">Känslighet <input type="range" id="mic-sens" min="1" max="10" oninput="setMicSens(this.value)"></div>
+        <label class="mini-check" style="justify-content:center;"><input type="checkbox" id="mic-traffic" onchange="setMicTraffic(this.checked)"> Styr trafikljuset automatiskt</label>
+        <div id="mic-status">Ljudet analyseras bara på den här datorn – inget spelas in.</div>
+      </div>
+    </div>
+
+    <!-- 7. MUSIK & LJUD -->
+    <div class="widget" id="w-sound" style="top: 350px; left: 940px; width: 320px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">🎧 MUSIK & LJUD</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-sound')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="sound-body">
+        <div class="sound-grid" id="mood-grid"></div>
+        <div class="music-bar">
+          <button class="btn btn-compact" id="pl-play-btn" onclick="togglePlaylist()" style="flex:1;">🎵 Min musik (<span id="pl-count">0</span>)</button>
+          <button class="btn btn-compact" onclick="nextTrack()" title="Nästa låt">⏭</button>
+          <label class="btn btn-compact" title="Lägg till egna musikfiler (mp3)">➕<input type="file" accept="audio/*" multiple hidden onchange="uploadMusic(event)"></label>
+          <button class="btn btn-compact" onclick="togglePlaylistPanel()" title="Visa låtlista">☰</button>
+        </div>
+        <div class="playlist" id="playlist-panel" hidden></div>
+        <div class="now-playing" id="now-playing">Ingen musik spelas</div>
+        <div class="vol-row">
+          <span>🔈</span><input type="range" id="music-vol" min="0" max="100" oninput="setMusicVolume(this.value)"><span>🔊</span>
+          <button class="btn btn-danger btn-compact" onclick="musicStop()">⏹ Stopp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. QR-KOD -->
+    <div class="widget" id="w-qr" style="top: 690px; left: 20px; width: 320px; height: 320px;">
+      <div class="widget-header">
+        <span class="widget-title">📱 QR-KOD</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-qr')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; min-height:0;">
+        <input type="text" id="qr-input" placeholder="Klistra in länk här..." style="width:100%; padding:10px; border-radius:12px; border:1px solid var(--card-border); background:rgba(0,0,0,0.05); color:var(--text-main); font-size:14px;" oninput="generateQR()">
+        <div id="qr-img-container" style="flex:1; display:flex; align-items:center; justify-content:center; width:100%; min-height:0;">
+          <span style="font-size:12px; color:var(--text-muted);">Skriv en länk ovan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. RITA -->
+    <div class="widget" id="w-draw" style="top: 690px; left: 360px; width: 520px; height: 360px;">
+      <div class="widget-header">
+        <span class="widget-title">🎨 RITA</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <div class="toolbar-collapsible" id="draw-toolbar">
+            <div class="color-picker-dot" style="background:#0f172a;" onclick="setPenColor('#0f172a')" title="Svart"></div>
+            <div class="color-picker-dot" style="background:#64748b;" onclick="setPenColor('#64748b')" title="Grå"></div>
+            <div class="color-picker-dot" style="background:#ef4444;" onclick="setPenColor('#ef4444')" title="Röd"></div>
+            <div class="color-picker-dot" style="background:#f97316;" onclick="setPenColor('#f97316')" title="Orange"></div>
+            <div class="color-picker-dot" style="background:#eab308;" onclick="setPenColor('#eab308')" title="Gul"></div>
+            <div class="color-picker-dot" style="background:#16a34a;" onclick="setPenColor('#16a34a')" title="Grön"></div>
+            <div class="color-picker-dot" style="background:#0284c7;" onclick="setPenColor('#0284c7')" title="Blå"></div>
+            <div class="color-picker-dot" style="background:#9333ea;" onclick="setPenColor('#9333ea')" title="Lila"></div>
+            <div class="color-picker-dot" style="background:#db2777;" onclick="setPenColor('#db2777')" title="Rosa"></div>
+            <div class="rainbow-picker-wrapper" title="Välj egen färg">
+              <span>🌈</span>
+              <input type="color" id="custom-color-picker" class="color-picker-input" value="#0f172a" onchange="setPenColor(this.value)">
+            </div>
+            <select id="pen-width-select" class="mini-select" onchange="setLineWidth(this.value)">
+              <option value="2">Smal</option>
+              <option value="4" selected>Lagom</option>
+              <option value="8">Tjock</option>
+              <option value="16">Extra tjock</option>
+            </select>
+            <button class="btn btn-compact" onclick="addTextBox()" title="Infoga text">T</button>
+            <button class="btn btn-compact" id="eraser-btn" onclick="toggleEraser()" title="Suddgummi">🧹</button>
+            <button class="btn btn-compact" onclick="setCanvasBg('plain')" title="Blankt">📄</button>
+            <button class="btn btn-compact" onclick="setCanvasBg('lined')" title="Linjerat">▤</button>
+            <button class="btn btn-compact" onclick="setCanvasBg('grid')" title="Rutat">▦</button>
+            <button class="btn btn-compact" onclick="clearCanvas()">Rensa</button>
+          </div>
+          <button class="btn btn-compact" id="toggle-draw-toolbar-btn" onclick="toggleDrawToolbar()" title="Dölj/visa verktyg">▲</button>
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-draw')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+      <div class="draw-container" id="draw-container">
+        <canvas class="draw-canvas" id="draw-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 10. PLANERING -->
+    <div class="widget" id="w-memo" style="top: 690px; left: 900px; width: 360px; height: 400px;">
+      <div class="widget-header">
+        <span class="widget-title">📌 PLANERING & BILDSTÖD</span>
+        <div class="header-actions">
+          <button class="btn btn-compact" onclick="newPlan()" title="Ny planering">➕ Ny</button>
+          <button class="btn btn-compact" onclick="openLibrary()" title="Alla planeringar">📚 Alla</button>
+          <button class="btn btn-compact" onclick="toggleFullscreen('w-memo')" title="Helskärm">⤢</button>
+        </div>
+      </div>
+
+      <div class="postit-bar" id="postit-container"></div>
+
+      <div class="plan-status">
+        <span id="active-postit-title" onclick="renameCurrentPlan()" title="Klicka för att döpa om">📝 Ny planering</span>
+        <span class="save-ind" id="save-indicator">✓ Sparat</span>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-compact" id="emoji-toggle-btn" onclick="toggleEmojiPanel()" title="Visa/dölj bildstöd">😀 Bildstöd</button>
+          <button class="btn btn-compact" onclick="printPlan(S.activePlanId)" title="Skriv ut / spara som PDF">🖨️</button>
+          <button class="btn btn-compact" onclick="renameCurrentPlan()" title="Döp om">✏️</button>
+        </div>
+      </div>
+
+      <div class="emoji-panel" id="emoji-panel">
+        <div class="emoji-cats" id="emoji-cats"></div>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+
+      <div class="memo-container">
+        <textarea id="memo-text" class="memo-textarea" placeholder="Skriv lektionsplaneringen här..." oninput="onMemoChange()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTÄLLNINGAR -->
+  <div class="modal" id="settings-modal">
+    <div class="modal-content">
+      <h3>⚙️ Inställningar</h3>
+
+      <div class="setting-section">
+        <h4>🎭 Tema</h4>
+        <select id="theme-select" class="modal-select" onchange="changeTheme(this.value)">
+          <option value="theme-modern">✨ Klassrum Mörk (Lugn & Tydlig)</option>
+          <option value="theme-light">☀️ Klassrum Ljust (Fräsch)</option>
+          <option value="theme-warm">🧡 Varm & Inbjudande</option>
+          <option value="theme-soft">🌿 Nordisk Harmonisk</option>
+        </select>
+      </div>
+
+      <div class="setting-section">
+        <h4>🏷️ Skärmtitel</h4>
+        <input type="text" id="app-title-input" class="modal-input" placeholder="T.ex. Klassrummet Bagarmossen Brotorp 📺" onchange="setAppTitle(this.value)">
+      </div>
+
+      <div class="setting-section">
+        <h4>👥 Klasser & elever</h4>
+        <div class="setup-row">
+          <select id="settings-class-select" class="modal-select" onchange="editClassId=this.value; renderClassEditor()"></select>
+          <button class="btn" onclick="addClass()">➕ Ny klass</button>
+          <button class="btn btn-danger" onclick="deleteClass()" title="Ta bort klassen">🗑️</button>
+        </div>
+        <input type="text" id="class-name-input" class="modal-input" placeholder="Klassens namn, t.ex. 4B" oninput="onClassEdit()">
+        <textarea id="class-list-input" class="modal-textarea" placeholder="Ett namn per rad" oninput="onClassEdit()"></textarea>
+        <p class="hint">Ändringar sparas direkt. Frånvaro markeras via 🙋 Närvaro i Slumpa-rutan och nollställs automatiskt varje ny dag.</p>
+      </div>
+
+      <div class="setting-section">
+        <h4>📦 Lektionspaket (set-ups)</h4>
+        <p class="hint">Spara hur skärmen ser ut just nu och ta fram den med ett klick.</p>
+        <div class="setup-row">
+          <input type="text" id="setup-name-input" class="modal-input" placeholder="T.ex. Morgonsamling">
+          <button class="btn btn-primary" onclick="saveCurrentSetup()">💾 Spara</button>
+        </div>
+        <label class="mini-check" style="margin-bottom:10px;"><input type="checkbox" id="setup-full" checked> Ta även med aktiv planering, bakgrund, tema och musik</label>
+        <div class="setup-row">
+          <select id="setup-select" class="modal-select"><option value="">-- Välj sparat paket --</option></select>
+          <button class="btn" onclick="loadSelectedSetup()">📂 Ladda</button>
+          <button class="btn btn-danger" onclick="deleteSelectedSetup()">🗑️</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <h4>🔉 Ljud</h4>
+        <label class="mini-check"><input type="checkbox" id="autoduck" onchange="setAutoDuck(this.checked)"> Tona ner musiken när timern tar slut och när trafikljuset blir rött</label>
+      </div>
+
+      <div class="setting-section">
+        <h4>🖥️ Layout</h4>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" style="padding:10px;" onclick="resetLayout()">↺ Återställ layout</button>
+          <button class="btn" style="padding:10px;" onclick="toggleLock()" id="lock-btn-2">🔒 Lås layout</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <h4>💾 Säkerhetskopia (flytta till annan dator)</h4>
+        <p class="hint" id="backup-info"></p>
+        <label class="mini-check" style="margin-bottom:10px;"><input type="checkbox" id="export-media"> Ta med egna bilder och musik (filen blir större)</label>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" style="padding:10px;" onclick="exportSettings()">📥 Exportera</button>
+          <label class="btn" style="padding:10px; cursor:pointer;">📤 Importera fil<input type="file" style="display:none;" accept=".json" onchange="importSettings(event)"></label>
+        </div>
+      </div>
+
+      <div class="btn-row"><button class="btn btn-primary" style="padding:12px;" onclick="closeModal('settings-modal')">Stäng</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: BAKGRUND -->
+  <div class="modal" id="bg-modal">
+    <div class="modal-content wide">
+      <h3>🖼️ Bakgrund</h3>
+      <div class="bg-grid" id="bg-grid"></div>
+      <div style="margin-top:14px;">
+        <label class="btn btn-primary" style="padding:10px 16px; cursor:pointer; display:inline-flex;">📁 Ladda upp bilder eller video<input type="file" accept="image/*,video/mp4,video/webm" multiple hidden onchange="uploadBgFiles(event)"></label>
+      </div>
+      <p class="hint">Egna bilder sparas i den här webbläsaren. Fria bilder finns t.ex. på unsplash.com och pixabay.com.</p>
+      <div class="setting-section">
+        <h4>🌗 Dämpa bakgrunden</h4>
+        <input type="range" id="bg-dim-range" min="0" max="80" style="width:100%;" oninput="setBgDim(this.value)">
+      </div>
+      <div class="setting-section">
+        <h4>🔁 Bildspel</h4>
+        <select id="slideshow-select" class="modal-select" onchange="setSlideshow(this.value)">
+          <option value="0">Av</option>
+          <option value="1">Byt bakgrund varje minut</option>
+          <option value="5">Var 5:e minut</option>
+          <option value="15">Var 15:e minut</option>
+          <option value="30">Var 30:e minut</option>
+        </select>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" style="padding:12px;" onclick="closeModal('bg-modal')">Klar</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PLANERINGSBIBLIOTEK -->
+  <div class="modal" id="library-modal">
+    <div class="modal-content wide">
+      <h3>📚 Alla planeringar</h3>
+      <div class="setup-row">
+        <input type="text" id="lib-search" class="modal-input" placeholder="🔍 Sök på titel eller innehåll..." oninput="renderLibrary()">
+        <button class="btn btn-primary" onclick="newPlan(); renderLibrary();">➕ Ny</button>
+      </div>
+      <div id="lib-list" style="margin-top:10px;"></div>
+      <div class="btn-row"><button class="btn" style="padding:12px;" onclick="closeModal('library-modal')">Stäng</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NÄRVARO -->
+  <div class="modal" id="attendance-modal">
+    <div class="modal-content">
+      <h3>🙋 Närvaro idag</h3>
+      <p class="hint">Tryck på de elever som är frånvarande. De dras inte och hamnar inte i grupper. Nollställs automatiskt i morgon.</p>
+      <div class="att-grid" id="att-grid"></div>
+      <div class="btn-row">
+        <button class="btn" style="padding:12px;" onclick="allPresent()">Alla är här</button>
+        <button class="btn btn-primary" style="padding:12px;" onclick="closeModal('attendance-modal')">Klar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= HJÄLPFUNKTIONER ================= */
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const cssVar = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const clampNum = (v, a, b) => Math.max(a, Math.min(b, v));
+    function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function fmtDate(ts) { return new Date(ts).toLocaleString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    function toast(msg, ms = 3000) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms); }
+    function openModal(id) { $(id).classList.add('active'); }
+    function closeModal(id) { $(id).classList.remove('active'); }
+
+    /* ================= LAGRING ================= */
+    const STATE_KEY = 'klassrummet_state_v60';
+    const DEFAULT_STATE = () => ({
+      title: 'Klassrummet 📺', theme: 'theme-modern',
+      classes: [{ id: 'c1', name: 'Min klass', students: ['Alex', 'Bea', 'Charlie', 'David', 'Ella', 'Felix', 'Greta', 'Hanna'], absent: [], absentDate: '', drawn: [] }],
+      activeClassId: 'c1', noRepeat: true,
+      plans: [{ id: 'p1', title: 'Ny planering', text: '', created: Date.now(), updated: Date.now() }],
+      activePlanId: 'p1',
+      setups: {}, layout: null,
+      bg: { type: 'theme', id: '' }, bgDim: 0.25, slideshowMin: 0,
+      workMode: 'tyst', traffic: 'green',
+      musicVolume: 0.6, autoDuck: true,
+      micSens: 5, micTraffic: false,
+      locked: false, timerTotal: 300, analogTimer: false, analogClock: false, canvasBg: 'plain',
+      firstUse: Date.now(), lastBackup: 0
+    });
+
+    // Läser data från den gamla versionen (v53) så att inget försvinner vid uppgradering
+    function migrateOld(s, get) {
+      const t = get('my_title'); if (t) s.title = t;
+      const th = get('my_theme'); if (th) s.theme = th;
+      try { const cl = JSON.parse(get('my_class_list')); if (Array.isArray(cl) && cl.length) s.classes[0].students = cl; } catch (e) {}
+      try {
+        const p = JSON.parse(get('my_postits'));
+        if (Array.isArray(p) && p.length) {
+          s.plans = p.map(x => ({ id: 'p' + String(x.id), title: x.title || 'Planering', text: x.text || '', created: Date.now(), updated: Date.now() }));
+          s.activePlanId = s.plans[0].id;
+        }
+      } catch (e) {}
+      try { const su = JSON.parse(get('my_setups')); if (su) Object.keys(su).forEach(n => s.setups[n] = { layout: su[n] }); } catch (e) {}
+      try { const l = JSON.parse(get('my_layout')); if (l) s.layout = l; } catch (e) {}
+      const bg = get('my_bg');
+      if (bg && bg.length < 300 && /\.(jpe?g|png|webp|gif)$/i.test(bg)) s.bg = { type: 'file', id: bg };
+    }
+
+    function loadState() {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem(STATE_KEY)); } catch (e) {}
+      if (!s) { s = DEFAULT_STATE(); migrateOld(s, k => { try { return localStorage.getItem(k + '_bagis_v53'); } catch (e) { return null; } }); }
+      return normalizeState(s);
+    }
+    function normalizeState(s) {
+      s = Object.assign(DEFAULT_STATE(), s);
+      if (!Array.isArray(s.classes) || !s.classes.length) s.classes = DEFAULT_STATE().classes;
+      s.classes.forEach(c => { c.students = c.students || []; c.absent = c.absent || []; c.drawn = c.drawn || []; c.id = c.id || uid(); });
+      if (!Array.isArray(s.plans) || !s.plans.length) s.plans = DEFAULT_STATE().plans;
+      s.plans.forEach(p => { p.id = String(p.id); p.created = p.created || Date.now(); p.updated = p.updated || Date.now(); });
+      if (!s.bg || !s.bg.type) s.bg = { type: 'theme', id: '' };
+      return s;
+    }
+
+    let S = loadState();
+    let saveTO = null, planDirty = false;
+    function save(immediate) {
+      clearTimeout(saveTO);
+      const run = () => {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(S)); if (planDirty) { showSaved(); planDirty = false; } }
+        catch (e) { toast('⚠️ Kunde inte spara – webbläsarens lagring är full.'); }
+      };
+      if (immediate) run(); else saveTO = setTimeout(run, 400);
+    }
+    function showSaved() { const el = $('save-indicator'); el.classList.add('show'); clearTimeout(showSaved.t); showSaved.t = setTimeout(() => el.classList.remove('show'), 1500); }
+    window.addEventListener('pagehide', () => save(true));
+
+    // IndexedDB för bilder, video och musik (rymmer mycket mer än localStorage)
+    const DB = (() => {
+      let dbp = null;
+      function open() {
+        if (!dbp) dbp = new Promise((res, rej) => {
+          if (!window.indexedDB) return rej(new Error('IndexedDB saknas'));
+          const r = indexedDB.open('klassrummet', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('media', { keyPath: 'id' });
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+        return dbp;
+      }
+      async function tx(mode, fn) {
+        const db = await open();
+        return new Promise((res, rej) => {
+          const t = db.transaction('media', mode); const req = fn(t.objectStore('media'));
+          t.oncomplete = () => res(req ? req.result : undefined);
+          t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+        });
+      }
+      return { put: r => tx('readwrite', s => s.put(r)), get: id => tx('readonly', s => s.get(id)), del: id => tx('readwrite', s => s.delete(id)), all: () => tx('readonly', s => s.getAll()) };
+    })();
+    const mediaURLs = {};
+    async function mediaURL(id) {
+      if (mediaURLs[id]) return mediaURLs[id];
+      try { const rec = await DB.get(id); if (!rec) return null; return (mediaURLs[id] = URL.createObjectURL(rec.blob)); } catch (e) { return null; }
+    }
+    async function deleteMedia(id) {
+      if (!confirm('Ta bort filen?')) return;
+      try { await DB.del(id); } catch (e) {}
+      if (mediaURLs[id]) { URL.revokeObjectURL(mediaURLs[id]); delete mediaURLs[id]; }
+      if (S.bg.id === id) setBg('theme', '');
+      if (Music.playing && Music.playing.kind === 'list' && Music.playlist[Music.plIndex] && Music.playlist[Music.plIndex].id === id) musicStop(0.3);
+      renderBgGallery(); loadPlaylist();
+    }
+
+    /* ================= TITEL, TEMA, MENY ================= */
+    function setAppTitle(t) {
+      if (!t || !t.trim()) return;
+      S.title = t.trim(); $('app-title').innerText = S.title; document.title = S.title; save();
+    }
+    function editAppTitle() { const t = prompt('Ändra skärmens rubrik:', S.title); if (t !== null) setAppTitle(t); }
+    function changeTheme(themeClass, persist = true) {
+      ['theme-modern', 'theme-light', 'theme-warm', 'theme-soft'].forEach(c => document.body.classList.remove(c));
+      document.body.classList.add(themeClass);
+      S.theme = themeClass; if ($('theme-select')) $('theme-select').value = themeClass;
+      if (persist) save();
+      if (S.analogClock) drawAnalogClock(new Date());
+      if (S.analogTimer) drawAnalogTimer();
+      renderBgGallery();
+    }
+    function toggleMainMenu() {
+      setTimeout(() => { ensureOnScreen(); refreshVisuals(); }, 350);
+      const h = $('main-header'), b = $('toggle-main-menu-btn');
+      h.classList.toggle('collapsed'); b.innerText = h.classList.contains('collapsed') ? '▼' : '▲';
+    }
+    function togglePageFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => toast('Helskärm stöds inte här'));
+    }
+    function toggleLock() { S.locked = !S.locked; applyLock(); save(); toast(S.locked ? '🔒 Layouten är låst' : '🔓 Layouten är upplåst'); }
+    function applyLock() {
+      document.body.classList.toggle('locked', S.locked);
+      $('lock-btn').innerText = S.locked ? '🔒' : '🔓';
+      $('lock-btn').classList.toggle('active', S.locked);
+      $('lock-btn-2').innerText = S.locked ? '🔓 Lås upp layout' : '🔒 Lås layout';
+    }
+
+    /* ================= WIDGETS: FLYTTA, STORLEK, LAYOUT ================= */
+    let highestZIndex = 100;
+    const DEFAULT_LAYOUT = {};
+    function captureDefaults() {
+      document.querySelectorAll('.widget').forEach(w => DEFAULT_LAYOUT[w.id] = { top: w.style.top, left: w.style.left, width: w.style.width, height: w.style.height, display: 'flex', zIndex: '' });
+    }
+    function bringToFront(id) { const el = $(id); if (el) { highestZIndex++; el.style.zIndex = highestZIndex; } }
+
+    function initWidgets() {
+      document.querySelectorAll('.widget').forEach(w => {
+        w.addEventListener('pointerdown', () => { bringToFront(w.id); if (w.id === 'w-timer') stopTimerFlash(); });
+        const h = w.querySelector('.widget-header');
+        h.addEventListener('pointerdown', e => {
+          if (e.button > 0) return;
+          if (e.target.closest('button, input, select, label, textarea, .color-picker-dot, .rainbow-picker-wrapper')) return;
+          if (S.locked || w.classList.contains('fullscreen')) return;
+          e.preventDefault();
+          const ox = e.clientX - w.offsetLeft, oy = e.clientY - w.offsetTop;
+          h.setPointerCapture(e.pointerId);
+          const move = ev => {
+            const ws = $('workspace');
+            w.style.left = clampNum(ev.clientX - ox, 0, Math.max(0, ws.clientWidth - w.offsetWidth)) + 'px';
+            w.style.top = clampNum(ev.clientY - oy, 0, Math.max(0, ws.clientHeight - w.offsetHeight)) + 'px';
+          };
+          const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); saveLayout(); };
+          h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+        });
+        // Eget storlekshandtag – fungerar även med finger på smartboard
+        const rh = document.createElement('div'); rh.className = 'resize-handle'; rh.title = 'Dra för att ändra storlek'; w.appendChild(rh);
+        rh.addEventListener('pointerdown', e => {
+          if (S.locked) return;
+          e.preventDefault(); e.stopPropagation(); bringToFront(w.id);
+          rh.setPointerCapture(e.pointerId);
+          const sx = e.clientX, sy = e.clientY, sw = w.offsetWidth, sh = w.offsetHeight;
+          const ws = $('workspace'); const move = ev => { w.style.width = clampNum(sw + ev.clientX - sx, MIN_W, Math.max(MIN_W, ws.clientWidth - w.offsetLeft)) + 'px'; w.style.height = clampNum(sh + ev.clientY - sy, MIN_H, Math.max(MIN_H, ws.clientHeight - w.offsetTop)) + 'px'; };
+          const up = () => { rh.removeEventListener('pointermove', move); rh.removeEventListener('pointerup', up); rh.removeEventListener('pointercancel', up); saveLayout(); };
+          rh.addEventListener('pointermove', move); rh.addEventListener('pointerup', up); rh.addEventListener('pointercancel', up);
+        });
+      });
+    }
+
+    function getLayout() {
+      const data = {};
+      document.querySelectorAll('.widget').forEach(w => data[w.id] = { top: w.style.top, left: w.style.left, width: w.style.width, height: w.style.height, display: w.style.display, zIndex: w.style.zIndex });
+      const ws = $('workspace'); data._ref = { w: ws.clientWidth, h: ws.clientHeight };
+      return data;
+    }
+    let layoutTO = null;
+    function saveLayout() { clearTimeout(layoutTO); layoutTO = setTimeout(() => { S.layout = getLayout(); save(); }, 300); }
+
+    function applyLayout(layout) {
+      if (!layout) return;
+      Object.keys(layout).forEach(id => {
+        if (id === '_ref') return;
+        const el = $(id), d = layout[id], btn = $('btn-' + id);
+        if (!el || !d) return;
+        if (d.top) el.style.top = Math.max(0, parseInt(d.top) || 0) + 'px';
+        if (d.left) el.style.left = Math.max(0, parseInt(d.left) || 0) + 'px';
+        if (d.width) el.style.width = d.width;
+        if (d.height) el.style.height = d.height;
+        el.style.zIndex = d.zIndex || '';
+        if (d.zIndex) highestZIndex = Math.max(highestZIndex, parseInt(d.zIndex) || 0);
+        el.style.display = d.display === 'none' ? 'none' : 'flex';
+        if (btn) btn.classList.toggle('active', d.display !== 'none');
+      });
+      fitLayout(layout._ref);
+      setTimeout(refreshVisuals, 60);
+    }
+    // Ser till att alla rutor syns på skärmen, oavsett skärmstorlek.
+    // Får layouten inte plats krymps den proportionerligt; sedan flyttas varje ruta in innanför kanterna.
+    const MIN_W = 200, MIN_H = 150;
+    function fitWidget(w, W, H) {
+      const ww = clampNum(w.offsetWidth, Math.min(MIN_W, W), W), hh = clampNum(w.offsetHeight, Math.min(MIN_H, H), H);
+      w.style.width = Math.round(ww) + 'px'; w.style.height = Math.round(hh) + 'px';
+      w.style.left = Math.round(clampNum(w.offsetLeft, 0, Math.max(0, W - ww))) + 'px';
+      w.style.top = Math.round(clampNum(w.offsetTop, 0, Math.max(0, H - hh))) + 'px';
+    }
+    const px = (w, k, fb) => { const v = parseFloat(w.style[k]); return isNaN(v) ? fb : v; };
+    function scaleAll(s) {
+      document.querySelectorAll('.widget').forEach(w => {
+        w.style.left = Math.round(px(w, 'left', 0) * s) + 'px'; w.style.top = Math.round(px(w, 'top', 0) * s) + 'px';
+        w.style.width = Math.round(Math.max(MIN_W, px(w, 'width', w.offsetWidth) * s)) + 'px';
+        w.style.height = Math.round(Math.max(MIN_H, px(w, 'height', w.offsetHeight) * s)) + 'px';
+      });
+    }
+    // Håller varje synlig ruta helt innanför skärmen
+    function ensureOnScreen() {
+      const ws = $('workspace'), W = ws.clientWidth, H = ws.clientHeight;
+      if (W < 100 || H < 100) return;
+      document.querySelectorAll('.widget').forEach(w => { if (w.style.display !== 'none' && !w.classList.contains('fullscreen')) fitWidget(w, W, H); });
+    }
+    // Anpassar layouten till skärmen. Med ref (skärmstorleken layouten gjordes på) skalas allt proportionerligt,
+    // t.ex. när en layout från smartboarden öppnas på en laptop. Utan ref krymps layouten bara om den inte får plats.
+    function fitLayout(ref) {
+      const ws = $('workspace'), W = ws.clientWidth, H = ws.clientHeight;
+      if (W < 100 || H < 100) return;
+      let s = 1;
+      if (ref && ref.w > 0 && ref.h > 0) s = Math.min(W / ref.w, H / ref.h);
+      else {
+        let maxR = 0, maxB = 0;
+        document.querySelectorAll('.widget').forEach(w => {
+          if (w.style.display === 'none') return;
+          maxR = Math.max(maxR, px(w, 'left', 0) + px(w, 'width', w.offsetWidth));
+          maxB = Math.max(maxB, px(w, 'top', 0) + px(w, 'height', w.offsetHeight));
+        });
+        s = Math.min(1, (W - 4) / (maxR || 1), (H - 4) / (maxB || 1));
+      }
+      if (Math.abs(s - 1) > 0.04) scaleAll(s);
+      ensureOnScreen();
+    }
+    function resetLayout() {
+      if (!confirm('Återställa alla widgets till ursprungliga platser och storlekar?')) return;
+      applyLayout(DEFAULT_LAYOUT); saveLayout(); toast('Layouten är återställd');
+    }
+    function toggleWidget(id) {
+      const el = $(id), btn = $('btn-' + id);
+      if (el.style.display === 'none') { el.style.display = 'flex'; btn.classList.add('active'); bringToFront(id); const ws = $('workspace'); fitWidget(el, ws.clientWidth, ws.clientHeight); }
+      else { el.style.display = 'none'; btn.classList.remove('active'); el.classList.remove('fullscreen'); }
+      saveLayout(); setTimeout(refreshVisuals, 60);
+    }
+    function toggleFullscreen(id) {
+      const el = $(id); if (!el) return;
+      if (el.classList.contains('fullscreen')) el.classList.remove('fullscreen');
+      else { document.querySelectorAll('.widget').forEach(w => w.classList.remove('fullscreen')); el.classList.add('fullscreen'); bringToFront(id); }
+      setTimeout(refreshVisuals, 80);
+    }
+    function refreshVisuals() {
+      adjustMemoFontSize(); updateCanvasBgSize();
+      if (S.analogClock) drawAnalogClock(new Date());
+      if (S.analogTimer) drawAnalogTimer();
+    }
+
+    /* ================= BAKGRUNDER ================= */
+    function svgUrl(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; }
+    function seeded(seed) { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+    const SVG_OPEN = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>";
+
+    function starsCss() {
+      const r = seeded(7), dots = [];
+      for (let i = 0; i < 80; i++) {
+        const sz = (r() * 1.6 + 0.6).toFixed(1);
+        dots.push(`radial-gradient(${sz}px ${sz}px at ${(r() * 100).toFixed(1)}% ${(r() * 100).toFixed(1)}%, rgba(255,255,255,${(0.5 + r() * 0.5).toFixed(2)}), transparent)`);
+      }
+      return dots.join(',') + ', radial-gradient(ellipse at 50% 120%, #1e3a8a, transparent 60%), linear-gradient(180deg, #020617, #0b1230)';
+    }
+    function treeRow(baseY, h, color, n, seed) {
+      const r = seeded(seed);
+      let out = `<rect x='0' y='${baseY}' width='1600' height='${900 - baseY}' fill='${color}'/>`;
+      for (let i = 0; i <= n; i++) {
+        const x = i * (1600 / n) + r() * 40 - 20, th = h * (0.7 + r() * 0.6), w = th * 0.36;
+        out += `<polygon points='${x.toFixed(0)},${(baseY - th).toFixed(0)} ${(x - w).toFixed(0)},${baseY + 2} ${(x + w).toFixed(0)},${baseY + 2}' fill='${color}'/>`;
+      }
+      return out;
+    }
+    function forestSvg() {
+      return SVG_OPEN + "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1e1b4b'/><stop offset='.55' stop-color='#7c3aed'/><stop offset='1' stop-color='#f59e0b'/></linearGradient></defs><rect width='1600' height='900' fill='url(#g)'/><circle cx='1150' cy='480' r='90' fill='#fde68a' opacity='.85'/>" +
+        treeRow(620, 240, '#3b2a6b', 30, 3) + treeRow(720, 300, '#221a45', 22, 11) + treeRow(820, 340, '#120c26', 15, 23) + '</svg>';
+    }
+    function mountainsSvg() {
+      return SVG_OPEN + "<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0c4a6e'/><stop offset='.6' stop-color='#7dd3fc'/><stop offset='1' stop-color='#e0f2fe'/></linearGradient></defs><rect width='1600' height='900' fill='url(#s)'/><circle cx='1250' cy='200' r='70' fill='#fef9c3' opacity='.85'/>" +
+        "<polygon points='0,620 220,330 380,520 560,260 760,560 900,420 1080,600 1260,300 1460,540 1600,420 1600,900 0,900' fill='#64748b'/>" +
+        "<polygon points='560,260 607,330 585,318 560,340 535,322 512,330' fill='#f8fafc'/><polygon points='1260,300 1310,360 1285,350 1262,372 1240,354 1224,360' fill='#f8fafc'/>" +
+        "<polygon points='0,700 180,560 360,690 540,540 760,700 960,580 1160,720 1380,590 1600,700 1600,900 0,900' fill='#334155'/>" +
+        "<polygon points='0,800 260,720 520,810 800,730 1080,820 1340,740 1600,800 1600,900 0,900' fill='#1e293b'/></svg>";
+    }
+    function seaSvg() {
+      const wave = (y, amp, color) => { let d = `M0 ${y} Q 100 ${y - amp} 200 ${y}`; for (let x = 400; x <= 1600; x += 200) d += ` T ${x} ${y}`; return `<path d='${d} L1600 900 L0 900 Z' fill='${color}'/>`; };
+      return SVG_OPEN + "<defs><linearGradient id='k' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0f172a'/><stop offset='.5' stop-color='#1e3a8a'/><stop offset='1' stop-color='#38bdf8'/></linearGradient></defs><rect width='1600' height='560' fill='url(#k)'/><circle cx='800' cy='520' r='80' fill='#fef3c7' opacity='.9'/>" +
+        wave(540, 10, '#0e7490') + wave(620, 16, '#155e75') + wave(720, 22, '#164e63') + wave(820, 26, '#083344') + '</svg>';
+    }
+    function meadowSvg() {
+      const r = seeded(5); let flowers = '';
+      const cols = ['#f472b6', '#facc15', '#ffffff', '#c084fc', '#fb7185'];
+      for (let i = 0; i < 70; i++) flowers += `<circle cx='${(r() * 1600).toFixed(0)}' cy='${(780 + r() * 110).toFixed(0)}' r='${(3 + r() * 4).toFixed(1)}' fill='${cols[i % cols.length]}'/>`;
+      return SVG_OPEN + "<defs><linearGradient id='m' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#38bdf8'/><stop offset='1' stop-color='#e0f2fe'/></linearGradient></defs><rect width='1600' height='900' fill='url(#m)'/><circle cx='1300' cy='170' r='80' fill='#fde047'/>" +
+        "<g fill='#fff' opacity='.85'><ellipse cx='300' cy='180' rx='110' ry='38'/><ellipse cx='370' cy='160' rx='80' ry='40'/><ellipse cx='900' cy='250' rx='130' ry='36'/><ellipse cx='970' cy='232' rx='80' ry='36'/></g>" +
+        "<ellipse cx='400' cy='900' rx='900' ry='320' fill='#86efac'/><ellipse cx='1300' cy='950' rx='900' ry='360' fill='#4ade80'/><ellipse cx='800' cy='1050' rx='1100' ry='330' fill='#22c55e'/>" + flowers + '</svg>';
+    }
+
+    const BUILTIN_BGS = [
+      { id: 'theme', name: 'Tema (standard)', css: '' },
+      { id: 'stjarnor', name: 'Stjärnhimmel', css: starsCss() },
+      { id: 'norrsken', name: 'Norrsken', css: 'radial-gradient(ellipse at 30% 20%, rgba(52,211,153,.45), transparent 50%), radial-gradient(ellipse at 70% 30%, rgba(56,189,248,.35), transparent 55%), radial-gradient(ellipse at 50% 0%, rgba(167,139,250,.3), transparent 60%), linear-gradient(180deg, #020617, #0f172a 60%, #1e293b)' },
+      { id: 'skog', name: 'Skog i skymning', css: svgUrl(forestSvg()) },
+      { id: 'fjall', name: 'Fjäll', css: svgUrl(mountainsSvg()) },
+      { id: 'hav', name: 'Hav', css: svgUrl(seaSvg()) },
+      { id: 'ang', name: 'Sommaräng', css: svgUrl(meadowSvg()) },
+      { id: 'solnedgang', name: 'Solnedgång', css: 'linear-gradient(180deg, #1e1b4b 0%, #7c3aed 35%, #db2777 65%, #f97316 90%, #fbbf24 100%)' },
+      { id: 'pastell', name: 'Pastell', css: 'linear-gradient(135deg, #a5b4fc, #f0abfc 50%, #fde68a)' },
+      { id: 'skiffer', name: 'Lugn skiffer', css: 'radial-gradient(ellipse at 20% 10%, #475569, transparent 60%), linear-gradient(160deg, #334155, #0f172a)' }
+    ];
+
+    async function applyBg() {
+      const layer = $('bg-layer'), vc = $('bg-video-container'), vid = $('bg-video'), b = S.bg;
+      if (b.type !== 'video' && vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
+      if (b.type !== 'video') vc.style.display = 'none';
+      if (b.type === 'theme') layer.style.display = 'none';
+      else if (b.type === 'builtin') {
+        const bb = BUILTIN_BGS.find(x => x.id === b.id);
+        if (!bb || !bb.css) { S.bg = { type: 'theme', id: '' }; return applyBg(); }
+        layer.style.backgroundImage = bb.css; layer.style.display = 'block';
+      } else if (b.type === 'file') {
+        layer.style.backgroundImage = `url('${b.id}')`; layer.style.display = 'block';
+      } else if (b.type === 'image' || b.type === 'video') {
+        const u = await mediaURL(b.id);
+        if (!u) { S.bg = { type: 'theme', id: '' }; save(); return applyBg(); }
+        if (b.type === 'image') { layer.style.backgroundImage = `url('${u}')`; layer.style.display = 'block'; }
+        else { layer.style.display = 'none'; vc.style.display = 'block'; if (vid.src !== u) vid.src = u; vid.play().catch(() => {}); }
+      }
+      $('bg-dim').style.opacity = b.type === 'theme' ? 0 : S.bgDim;
+    }
+    function setBg(type, id) { S.bg = { type, id: id || '' }; save(); applyBg(); renderBgGallery(); }
+    function setBgDim(v) { S.bgDim = v / 100; $('bg-dim').style.opacity = S.bg.type === 'theme' ? 0 : S.bgDim; save(); }
+    function openBgModal() { $('bg-dim-range').value = Math.round(S.bgDim * 100); $('slideshow-select').value = String(S.slideshowMin); openModal('bg-modal'); renderBgGallery(); }
+
+    let bgRenderToken = 0;
+    async function renderBgGallery() {
+      const grid = $('bg-grid'); if (!grid || !$('bg-modal').classList.contains('active')) return;
+      const token = ++bgRenderToken;
+      let media = [];
+      try { media = (await DB.all()).filter(m => m.kind !== 'audio').sort((a, b) => a.added - b.added); } catch (e) {}
+      if (token !== bgRenderToken) return;
+      const frag = document.createDocumentFragment();
+      const title = txt => { const d = document.createElement('div'); d.className = 'bg-section-title'; d.textContent = txt; frag.appendChild(d); };
+      const tile = (label, type, id, style, onDel) => {
+        const t = document.createElement('div');
+        t.className = 'bg-tile' + (S.bg.type === type && (type === 'theme' || S.bg.id === id) ? ' active' : '');
+        style(t);
+        const l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; t.appendChild(l);
+        t.onclick = () => setBg(type, id);
+        if (onDel) { const d = document.createElement('button'); d.className = 'del'; d.textContent = '×'; d.title = 'Ta bort'; d.onclick = e => { e.stopPropagation(); onDel(); }; t.appendChild(d); }
+        frag.appendChild(t);
+      };
+      title('Inbyggda');
+      BUILTIN_BGS.forEach(b => tile(b.name, b.id === 'theme' ? 'theme' : 'builtin', b.id, t => { if (b.id === 'theme') t.style.background = 'var(--bg-gradient)'; else t.style.backgroundImage = b.css; }));
+      tile('🦙 Lama (lama.jpg)', 'file', 'lama.jpg', t => { t.style.backgroundImage = "url('lama.jpg'), linear-gradient(135deg, #475569, #1e293b)"; });
+      title(media.length ? 'Mina bilder & videor' : 'Mina bilder & videor – inga uppladdade än');
+      media.forEach(m => {
+        if (!mediaURLs[m.id]) mediaURLs[m.id] = URL.createObjectURL(m.blob);
+        tile((m.kind === 'video' ? '🎬 ' : '') + m.name, m.kind, m.id, t => { if (m.kind === 'image') t.style.backgroundImage = `url('${mediaURLs[m.id]}')`; else t.style.background = '#000'; }, () => deleteMedia(m.id));
+      });
+      grid.innerHTML = ''; grid.appendChild(frag);
+    }
+    async function uploadBgFiles(ev) {
+      const files = [...ev.target.files]; let lastId = null, lastKind = null;
+      for (const f of files) {
+        const kind = f.type.startsWith('video') ? 'video' : 'image', id = uid();
+        try { await DB.put({ id, kind, name: f.name, blob: f, added: Date.now() }); lastId = id; lastKind = kind; }
+        catch (e) { toast('Kunde inte spara ' + f.name + ' (webbläsaren tillåter kanske inte lagring här)'); }
+      }
+      ev.target.value = '';
+      if (lastId) { setBg(lastKind, lastId); toast(files.length > 1 ? `${files.length} bakgrunder tillagda ✓` : 'Bakgrund tillagd ✓'); }
+    }
+    let slideTimer = null;
+    function setSlideshow(min) { S.slideshowMin = parseInt(min) || 0; save(); setupSlideshow(); if (S.slideshowMin) toast('Bildspelet är på'); }
+    function setupSlideshow() { clearInterval(slideTimer); if (S.slideshowMin > 0) slideTimer = setInterval(nextBg, S.slideshowMin * 60000); }
+    async function nextBg() {
+      let imgs = []; try { imgs = (await DB.all()).filter(m => m.kind === 'image'); } catch (e) {}
+      const pool = [...BUILTIN_BGS.filter(b => b.id !== 'theme').map(b => ({ type: 'builtin', id: b.id })), ...imgs.map(m => ({ type: 'image', id: m.id }))];
+      const i = pool.findIndex(p => p.type === S.bg.type && p.id === S.bg.id);
+      const n = pool[(i + 1) % pool.length]; setBg(n.type, n.id);
+    }
+
+    /* ================= LJUD & MUSIK ================= */
+    let actx = null, master = null, reverbIn = null, noiseBuf = null;
+    function getCtx() {
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination);
+        // Enkelt eko som ger rymd åt klockspel och piano
+        const delay = actx.createDelay(); delay.delayTime.value = 0.38;
+        const fb = actx.createGain(); fb.gain.value = 0.35;
+        const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2500;
+        const wet = actx.createGain(); wet.gain.value = 0.3;
+        delay.connect(lp); lp.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+        reverbIn = delay;
+      }
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+    function bq(type, f) { const n = actx.createBiquadFilter(); n.type = type; n.frequency.value = f; return n; }
+    function gainNode(v) { const g = actx.createGain(); g.gain.value = v; return g; }
+    function getNoiseBuf() {
+      if (!noiseBuf) { const len = actx.sampleRate * 2; noiseBuf = actx.createBuffer(1, len, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
+      return noiseBuf;
+    }
+    function brownBuf(sec) {
+      const len = actx.sampleRate * sec, b = actx.createBuffer(1, len, actx.sampleRate), d = b.getChannelData(0); let last = 0;
+      for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+      return b;
+    }
+
+    const SOUNDS = [
+      { id: 'drom', icon: '🌙', name: 'Drömsk', kind: 'gen' },
+      { id: 'skog', icon: '🌿', name: 'Skog & fåglar', kind: 'gen' },
+      { id: 'lofi', icon: '🎧', name: 'Lofi', kind: 'gen' },
+      { id: 'piano', icon: '🎹', name: 'Lugnt piano', kind: 'gen' },
+      { id: 'regn', icon: '🌧️', name: 'Regn', kind: 'noise' },
+      { id: 'hav', icon: '🌊', name: 'Havsvågor', kind: 'noise' }
+    ];
+    const MOODS = {
+      drom: { style: 'pad', wave: 'sine', len: 8, step: 0.75, bell: 0.3, bellUp: 12,
+        chords: [[48, 64, 67, 71, 74], [45, 60, 64, 67, 71], [41, 57, 60, 64, 69], [43, 59, 62, 67, 69]] },
+      skog: { style: 'pad', wave: 'triangle', len: 9, step: 0.6, bell: 0.08, bellUp: 12, birds: 0.07,
+        chords: [[38, 57, 62, 66, 69], [47, 54, 59, 62, 66], [43, 55, 62, 66, 71], [45, 57, 61, 64, 69]] },
+      lofi: { style: 'keys', len: 60 / 72 * 4, step: 60 / 72 / 2, bell: 0.12, bellUp: 12, drums: true,
+        chords: [[38, 60, 65, 69, 72], [43, 59, 64, 65, 69], [36, 59, 62, 64, 67], [45, 60, 64, 67, 71]] },
+      piano: { style: 'arp', len: 6.4, step: 0.8, bell: 0,
+        chords: [[45, 57, 60, 64, 69], [41, 57, 60, 65, 69], [36, 55, 60, 64, 67], [43, 55, 59, 62, 67]] }
+    };
+
+    function padNote(m, t, dur, wave, bus, vol) {
+      const f = mtof(m), g = actx.createGain(), lp = bq('lowpass', Math.min(2400, f * 3));
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 2);
+      g.gain.setValueAtTime(vol, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 2.2);
+      lp.connect(g); g.connect(bus);
+      for (const det of [-6, 6]) { const o = actx.createOscillator(); o.type = wave; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 2.4); }
+    }
+    function keyNote(m, t, dur, bus, vol, bright = 1) {
+      const f = mtof(m), g = actx.createGain(), lp = bq('lowpass', Math.min(4000, f * 4 * bright));
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1);
+      const o1 = actx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
+      const o2 = actx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+      const g2 = gainNode(0.15); o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(bus);
+      const send = gainNode(0.25); g.connect(send); send.connect(reverbIn);
+      o1.start(t); o2.start(t); o1.stop(t + dur + 1.1); o2.stop(t + dur + 1.1);
+    }
+    function bell(m, t, bus) {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+      o.connect(g); g.connect(bus); const s = gainNode(0.6); g.connect(s); s.connect(reverbIn);
+      o.start(t); o.stop(t + 3);
+    }
+    function bird(t, bus) {
+      const n = 2 + Math.floor(Math.random() * 3), base = 2200 + Math.random() * 1400;
+      for (let i = 0; i < n; i++) {
+        const st = t + i * 0.13, o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine';
+        o.frequency.setValueAtTime(base, st); o.frequency.exponentialRampToValueAtTime(base * 1.35, st + 0.07);
+        g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.018, st + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.1);
+        o.connect(g); g.connect(bus); const s = gainNode(0.5); g.connect(s); s.connect(reverbIn);
+        o.start(st); o.stop(st + 0.12);
+      }
+    }
+    function kick(t, bus) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.15);
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.42);
+    }
+    function noiseHit(t, bus, type, freq, vol, dec) {
+      const s = actx.createBufferSource(); s.buffer = getNoiseBuf();
+      const f = bq(type, freq), g = actx.createGain();
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 1.5); s.stop(t + dec + 0.02);
+    }
+    function playChord(m, ch, t, bus) {
+      if (m.style === 'pad') {
+        padNote(ch[0], t, m.len, 'sine', bus, 0.07);
+        ch.slice(1).forEach(n => padNote(n, t, m.len, m.wave, bus, 0.028));
+      } else if (m.style === 'keys') {
+        keyNote(ch[0], t, m.len * 0.9, bus, 0.09, 0.4);
+        ch.slice(1).forEach((n, i) => keyNote(n, t + i * 0.02, m.len * 0.9, bus, 0.045, 0.6));
+      } else if (m.style === 'arp') {
+        keyNote(ch[0], t, m.len, bus, 0.07, 0.5);
+        const up = ch.slice(1), pat = [0, 1, 2, 3, 2, 1, 2, 3], st = m.len / 8;
+        pat.forEach((pi, i) => keyNote(up[pi], t + i * st, st * 2.5, bus, 0.04, 0.8));
+      }
+    }
+    function stepEvents(m, G, t, bus) {
+      const ch = G.cur;
+      if (m.bell && Math.random() < m.bell) bell(ch[1 + Math.floor(Math.random() * (ch.length - 1))] + m.bellUp, t, bus);
+      if (m.birds && Math.random() < m.birds) bird(t, bus);
+      if (m.drums) {
+        const s = G.step % 8;
+        if (s === 0 || s === 5) kick(t, bus);
+        if (s === 2 || s === 6) noiseHit(t, bus, 'bandpass', 1800, 0.07, 0.18);
+        noiseHit(t, bus, 'highpass', 7000, s % 2 ? 0.012 : 0.022, 0.05);
+      }
+    }
+
+    const Music = { playing: null, bus: null, nodes: [], gen: null, ducked: false, stopTO: null, audio: null, audioSrc: null, playlist: [], plIndex: 0 };
+    function targetGain() { const v = S.musicVolume; return Music.playing ? Math.max(0.0001, v * v * (Music.ducked ? 0.2 : 1)) : 0.0001; }
+    function rampMaster(to, sec) { if (!actx) return; const g = master.gain, t = actx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec); }
+    function stopSources() {
+      if (Music.gen) { clearInterval(Music.gen.interval); Music.gen = null; }
+      Music.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); Music.nodes = [];
+      if (Music.bus) { try { Music.bus.disconnect(); } catch (e) {} Music.bus = null; }
+      if (Music.audio) Music.audio.pause();
+    }
+    function startGen(id) {
+      const m = MOODS[id], bus = Music.bus, t0 = actx.currentTime + 0.15;
+      const G = { interval: null, nextChord: t0, idx: 0, nextStep: t0, step: 0, cur: m.chords[0] }; Music.gen = G;
+      const tick = () => {
+        if (Music.gen !== G) return;
+        const ahead = actx.currentTime + 1.2;
+        while (G.nextChord < ahead) { G.cur = m.chords[G.idx % m.chords.length]; playChord(m, G.cur, G.nextChord, bus); G.idx++; G.nextChord += m.len; }
+        while (G.nextStep < ahead) { const swing = (m.drums && G.step % 2) ? m.step * 0.18 : 0; stepEvents(m, G, G.nextStep + swing, bus); G.step++; G.nextStep += m.step; }
+      };
+      tick(); G.interval = setInterval(tick, 250);
+    }
+    function loopSrc(buf) { const s = actx.createBufferSource(); s.buffer = buf; s.loop = true; Music.nodes.push(s); return s; }
+    function startNoise(id) {
+      const bus = Music.bus;
+      if (id === 'regn') {
+        const w = loopSrc(getNoiseBuf()), hp = bq('highpass', 500), lp = bq('lowpass', 4000), g = gainNode(0.09);
+        w.connect(hp); hp.connect(lp); lp.connect(g); g.connect(bus);
+        const b = loopSrc(brownBuf(5)), lp2 = bq('lowpass', 600), g2 = gainNode(0.5);
+        b.connect(lp2); lp2.connect(g2); g2.connect(bus); w.start(); b.start();
+        Music.gen = { interval: setInterval(() => { if (Math.random() < 0.5) noiseHit(actx.currentTime + Math.random() * 0.3, bus, 'bandpass', 2500 + Math.random() * 2500, 0.02, 0.03); }, 120) };
+      } else if (id === 'hav') {
+        const lfo = actx.createOscillator(); lfo.frequency.value = 0.085; Music.nodes.push(lfo);
+        const b = loopSrc(brownBuf(6)), lp = bq('lowpass', 700), g = gainNode(0.45), lg = gainNode(0.35);
+        b.connect(lp); lp.connect(g); g.connect(bus); lfo.connect(lg); lg.connect(g.gain);
+        const w = loopSrc(getNoiseBuf()), bp = bq('bandpass', 1200), g2 = gainNode(0.03), lg2 = gainNode(0.03);
+        w.connect(bp); bp.connect(g2); g2.connect(bus); lfo.connect(lg2); lg2.connect(g2.gain);
+        lfo.start(); b.start(); w.start();
+      }
+    }
+    function ensureAudioEl() {
+      if (!Music.audio) {
+        Music.audio = new Audio();
+        Music.audio.addEventListener('ended', () => { if (Music.playing && Music.playing.kind === 'list') playTrack(Music.plIndex + 1); });
+        Music.audioSrc = actx.createMediaElementSource(Music.audio);
+      }
+    }
+    async function playTrack(i) {
+      const n = Music.playlist.length; if (!n) return;
+      Music.plIndex = ((i % n) + n) % n;
+      const u = await mediaURL(Music.playlist[Music.plIndex].id);
+      if (!u || !Music.playing || Music.playing.kind !== 'list') return;
+      Music.audio.src = u;
+      Music.audio.play().catch(() => toast('Kunde inte spela filen'));
+      updateMusicUI();
+    }
+
+    function musicStart(kind, opts = {}) {
+      if (kind === 'list' && !Music.playlist.length) { toast('Lägg först till egna musikfiler med ➕'); return; }
+      getCtx(); clearTimeout(Music.stopTO); stopSources();
+      Music.ducked = S.autoDuck && S.traffic === 'red';
+      Music.bus = actx.createGain(); Music.bus.connect(master);
+      Music.playing = Object.assign({ kind }, opts);
+      if (kind === 'gen') startGen(opts.mood);
+      else if (kind === 'noise') startNoise(opts.mood);
+      else { ensureAudioEl(); try { Music.audioSrc.disconnect(); } catch (e) {} Music.audioSrc.connect(Music.bus); playTrack(opts.index || 0); }
+      const t = actx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0.0001, t); master.gain.linearRampToValueAtTime(targetGain(), t + 2.5);
+      updateMusicUI();
+    }
+    function musicStop(sec) {
+      sec = typeof sec === 'number' ? sec : 1.5;
+      if (!Music.playing) return;
+      Music.playing = null; rampMaster(0.0001, sec);
+      clearTimeout(Music.stopTO); Music.stopTO = setTimeout(stopSources, sec * 1000 + 80);
+      updateMusicUI();
+    }
+    function setDuck(on) { if (Music.ducked === on) return; Music.ducked = on; if (Music.playing) { rampMaster(targetGain(), 1.5); updateMusicUI(); } }
+    function setMusicVolume(v) { S.musicVolume = v / 100; if (Music.playing) rampMaster(targetGain(), 0.1); save(); }
+    function setAutoDuck(on) { S.autoDuck = on; setDuck(on && S.traffic === 'red'); save(); }
+    function soundClick(id) {
+      if (Music.playing && Music.playing.mood === id) return musicStop();
+      const s = SOUNDS.find(x => x.id === id); musicStart(s.kind, { mood: id });
+    }
+    function togglePlaylist() { if (Music.playing && Music.playing.kind === 'list') musicStop(); else musicStart('list', { index: Music.plIndex }); }
+    function nextTrack() {
+      if (Music.playing && Music.playing.kind === 'list') playTrack(Music.plIndex + 1);
+      else if (Music.playlist.length) musicStart('list', { index: Music.plIndex + 1 });
+      else toast('Lägg först till egna musikfiler med ➕');
+    }
+    function togglePlaylistPanel() { const p = $('playlist-panel'); p.hidden = !p.hidden; renderPlaylistPanel(); }
+    async function loadPlaylist() {
+      try { Music.playlist = (await DB.all()).filter(m => m.kind === 'audio').sort((a, b) => a.added - b.added).map(m => ({ id: m.id, name: m.name.replace(/\.[^.]+$/, '') })); }
+      catch (e) { Music.playlist = []; }
+      if (Music.plIndex >= Music.playlist.length) Music.plIndex = 0;
+      updateMusicUI();
+    }
+    async function uploadMusic(ev) {
+      const files = [...ev.target.files]; let ok = 0;
+      for (const f of files) {
+        try { await DB.put({ id: uid(), kind: 'audio', name: f.name, blob: f, added: Date.now() + ok }); ok++; }
+        catch (e) { toast('Kunde inte spara ' + f.name); }
+      }
+      ev.target.value = '';
+      await loadPlaylist();
+      if (ok) { toast(`${ok} låt${ok > 1 ? 'ar' : ''} tillagd${ok > 1 ? 'a' : ''} ✓`); $('playlist-panel').hidden = false; renderPlaylistPanel(); }
+    }
+    function renderPlaylistPanel() {
+      const p = $('playlist-panel'); if (p.hidden) return;
+      if (!Music.playlist.length) { p.innerHTML = '<div class="pl-row" style="cursor:default; color:var(--text-muted);">Inga låtar än – tryck ➕ för att lägga till mp3-filer.</div>'; return; }
+      const playingList = Music.playing && Music.playing.kind === 'list';
+      p.innerHTML = Music.playlist.map((t, i) => `<div class="pl-row ${playingList && i === Music.plIndex ? 'playing' : ''}" onclick="musicStart('list',{index:${i}})"><span>${playingList && i === Music.plIndex ? '🔊' : '▶'}</span><span class="nm">${esc(t.name)}</span><span class="x" title="Ta bort" onclick="event.stopPropagation(); deleteMedia('${t.id}')">×</span></div>`).join('');
+    }
+    function renderMoodGrid() {
+      $('mood-grid').innerHTML = SOUNDS.map(s => `<button class="sound-btn" data-id="${s.id}" onclick="soundClick('${s.id}')"><span>${s.icon}</span><span>${esc(s.name)}</span></button>`).join('');
+    }
+    function updateMusicUI() {
+      const p = Music.playing;
+      document.querySelectorAll('#mood-grid .sound-btn').forEach(b => b.classList.toggle('active', !!p && p.kind !== 'list' && p.mood === b.dataset.id));
+      $('pl-play-btn').classList.toggle('active', !!p && p.kind === 'list');
+      $('pl-count').textContent = Music.playlist.length;
+      let txt = 'Ingen musik spelas';
+      if (p) {
+        if (p.kind === 'list') { const tr = Music.playlist[Music.plIndex]; txt = `🎵 ${tr ? tr.name : ''} (${Music.plIndex + 1}/${Music.playlist.length})`; }
+        else { const s = SOUNDS.find(x => x.id === p.mood); txt = `${s.icon} ${s.name} spelas`; }
+        if (Music.ducked) txt += ' · sänkt';
+      }
+      $('now-playing').textContent = txt;
+      renderPlaylistPanel();
+    }
+    function chime() {
+      const c = getCtx(), t = c.currentTime;
+      [0, 1.6].forEach(rep => [76, 79, 84].forEach((m, i) => {
+        const st = t + rep + i * 0.25, o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = mtof(m);
+        g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.25, st + 0.01); g.gain.exponentialRampToValueAtTime(0.001, st + 1.8);
+        o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + 2);
+      }));
+    }
+
+    /* ================= ARBETSRO & TRAFIKLJUS ================= */
+    function setMode(mode, persist = true) {
+      S.workMode = mode; document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      if (persist) save();
+    }
+    function setTrafficLight(color, persist = true) {
+      S.traffic = color; document.querySelectorAll('.t-light').forEach(l => l.classList.toggle('active', l.dataset.color === color));
+      setDuck(S.autoDuck && color === 'red');
+      if (persist) save();
+    }
+
+    /* ================= LJUDMÄTARE ================= */
+    const Mic = { on: false, stream: null, ctx: null, an: null, raf: 0, level: 0, redUntil: 0, lastChange: 0 };
+    async function toggleMic() {
+      if (Mic.on) return stopMic();
+      try { Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { toast('Kunde inte starta mikrofonen. Tillåt mikrofonen i webbläsaren.'); return; }
+      Mic.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      Mic.an = Mic.ctx.createAnalyser(); Mic.an.fftSize = 64;
+      Mic.ctx.createMediaStreamSource(Mic.stream).connect(Mic.an);
+      Mic.on = true; updateMicUI();
+      const data = new Uint8Array(Mic.an.frequencyBinCount);
+      const loop = () => {
+        if (!Mic.on) return;
+        Mic.an.getByteFrequencyData(data);
+        let sum = 0; for (let i = 0; i < data.length; i++) sum += data[i];
+        const pct = Math.min(100, (sum / data.length) / 128 * 100 * (S.micSens / 5));
+        Mic.level = Mic.level * 0.85 + pct * 0.15;
+        const fill = $('mic-fill');
+        fill.style.width = Math.round(Mic.level) + '%';
+        fill.style.backgroundColor = Mic.level > 65 ? '#ef4444' : (Mic.level > 35 ? '#eab308' : '#22c55e');
+        if (S.micTraffic) {
+          const now = performance.now();
+          let col = Mic.level > 65 ? 'red' : Mic.level > 35 ? 'yellow' : 'green';
+          if (col === 'red') Mic.redUntil = now + 2500; else if (now < Mic.redUntil) col = 'red';
+          if (col !== S.traffic && now - Mic.lastChange > 800) { Mic.lastChange = now; setTrafficLight(col); }
+        }
+        Mic.raf = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+    function stopMic() {
+      Mic.on = false; cancelAnimationFrame(Mic.raf);
+      if (Mic.stream) Mic.stream.getTracks().forEach(t => t.stop());
+      if (Mic.ctx) Mic.ctx.close();
+      Mic.stream = Mic.ctx = null; Mic.level = 0; $('mic-fill').style.width = '0%'; updateMicUI();
+    }
+    function updateMicUI() {
+      $('mic-btn').innerText = Mic.on ? 'Stoppa mic ⏹' : 'Starta mic 🎤';
+      $('mic-btn').classList.toggle('btn-danger', Mic.on); $('mic-btn').classList.toggle('btn-primary', !Mic.on);
+      $('mic-status').innerText = Mic.on ? 'Aktiv – ljudet analyseras bara på den här datorn, inget spelas in.' : 'Ljudet analyseras bara på den här datorn – inget spelas in.';
+    }
+    function setMicSens(v) { S.micSens = parseInt(v) || 5; save(); }
+    function setMicTraffic(on) { S.micTraffic = on; save(); if (on && !Mic.on) toast('Starta mikrofonen för att styra trafikljuset'); }
+
+    /* ================= QR ================= */
+    function generateQR() {
+      const val = $('qr-input').value.trim(), c = $('qr-img-container');
+      c.innerHTML = val ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(val)}" alt="QR-kod">` : '<span style="font-size:12px; color:var(--text-muted);">Skriv en länk ovan</span>';
+    }
+
+    /* ================= RITA ================= */
+    const drawCanvas = $('draw-canvas'), drawContainer = $('draw-container'), drawCtx = drawCanvas.getContext('2d');
+    let isDrawing = false, currentColor = '#0f172a', currentLineWidth = 4, isEraser = false;
+    // Fast, stor rityta: teckningen försvinner inte när rutan görs mindre och sedan större igen
+    function setupCanvas() {
+      const W = Math.max(screen.width || 0, window.innerWidth, 1920), H = Math.max(screen.height || 0, window.innerHeight, 1080);
+      drawCanvas.width = W; drawCanvas.height = H; drawCanvas.style.width = W + 'px'; drawCanvas.style.height = H + 'px';
+    }
+    function updateCanvasBgSize() {
+      const row = (drawContainer.clientHeight || 300) / 5;
+      if (S.canvasBg === 'lined') {
+        drawContainer.style.setProperty('--canvas-bg-image', 'linear-gradient(#64748b 2.5px, transparent 2.5px)');
+        drawContainer.style.setProperty('--canvas-bg-size', `100% ${row}px`);
+      } else if (S.canvasBg === 'grid') {
+        drawContainer.style.setProperty('--canvas-bg-image', 'linear-gradient(to right, #64748b 2px, transparent 2px), linear-gradient(to bottom, #64748b 2px, transparent 2px)');
+        drawContainer.style.setProperty('--canvas-bg-size', `${row}px ${row}px`);
+      } else drawContainer.style.setProperty('--canvas-bg-image', 'none');
+    }
+    function setCanvasBg(type) { S.canvasBg = type; updateCanvasBgSize(); save(); }
+    function updateBrush() {
+      drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round';
+      if (isEraser) { drawCtx.globalCompositeOperation = 'destination-out'; drawCtx.lineWidth = currentLineWidth * 4; }
+      else { drawCtx.globalCompositeOperation = 'source-over'; drawCtx.lineWidth = currentLineWidth; drawCtx.strokeStyle = currentColor; }
+    }
+    function canvasPos(e) { const r = drawCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    drawCanvas.addEventListener('pointerdown', e => {
+      drawCanvas.setPointerCapture(e.pointerId); isDrawing = true; updateBrush();
+      const p = canvasPos(e); drawCtx.beginPath(); drawCtx.moveTo(p.x, p.y); drawCtx.lineTo(p.x + 0.01, p.y); drawCtx.stroke();
+    });
+    drawCanvas.addEventListener('pointermove', e => { if (!isDrawing) return; const p = canvasPos(e); drawCtx.lineTo(p.x, p.y); drawCtx.stroke(); });
+    ['pointerup', 'pointercancel'].forEach(ev => drawCanvas.addEventListener(ev, () => isDrawing = false));
+
+    function setPenColor(col) { currentColor = col; $('custom-color-picker').value = col; if (isEraser) toggleEraser(); }
+    function setLineWidth(w) { currentLineWidth = parseInt(w) || 4; }
+    function toggleEraser() { isEraser = !isEraser; $('eraser-btn').style.background = isEraser ? 'rgba(239,68,68,0.3)' : ''; }
+    function clearCanvas() { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); document.querySelectorAll('.draw-text-box').forEach(b => b.remove()); }
+    function toggleDrawToolbar() { const t = $('draw-toolbar'); t.classList.toggle('collapsed'); $('toggle-draw-toolbar-btn').innerText = t.classList.contains('collapsed') ? '▼' : '▲'; }
+    function addTextBox() {
+      const box = document.createElement('div'); box.className = 'draw-text-box'; box.style.left = '30px'; box.style.top = '30px';
+      const close = document.createElement('span'); close.className = 'draw-text-close'; close.textContent = '×'; close.onclick = () => box.remove();
+      const area = document.createElement('textarea'); area.className = 'draw-text-area'; area.placeholder = 'Skriv här...';
+      area.addEventListener('keydown', e => e.stopPropagation());
+      box.append(close, area); drawContainer.appendChild(box); setTimeout(() => area.focus(), 40);
+      box.addEventListener('pointerdown', e => {
+        if (e.target === area || e.target === close) return;
+        const r = box.getBoundingClientRect();
+        if (e.clientX - r.left > r.width - 24 && e.clientY - r.top > r.height - 24) return;
+        e.preventDefault(); e.stopPropagation(); box.setPointerCapture(e.pointerId);
+        const sx = e.clientX - box.offsetLeft, sy = e.clientY - box.offsetTop;
+        const mv = ev => { box.style.left = (ev.clientX - sx) + 'px'; box.style.top = (ev.clientY - sy) + 'px'; };
+        const up = () => { box.removeEventListener('pointermove', mv); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); };
+        box.addEventListener('pointermove', mv); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+      });
+    }
+
+    /* ================= TIMER ================= */
+    const T = { total: S.timerTotal || 300, remaining: S.timerTotal || 300, endAt: 0, iv: null, doneTO: null };
+    const timerRunning = () => !!T.iv;
+    function toggleTimerView() { S.analogTimer = !S.analogTimer; save(); renderTimerDisplay(); }
+    function renderTimerDisplay() {
+      const c = $('timer-display-container');
+      $('timer-view-btn').innerText = S.analogTimer ? 'Digital' : 'Analog';
+      if (S.analogTimer) {
+        c.innerHTML = `<div class="timer-canvas-box"><canvas id="analog-timer-canvas" style="width:100%; height:100%;"></canvas></div>
+          <div class="timer-inputs" style="margin-top:4px;"><input type="number" id="timer-min" class="num-input-inline" min="0" max="999"> : <input type="number" id="timer-sec" class="num-input-inline" min="0" max="59"></div>`;
+      } else {
+        c.innerHTML = `<div class="timer-inputs"><input type="number" id="timer-min" class="timer-input" min="0" max="999"><span class="timer-colon">:</span><input type="number" id="timer-sec" class="timer-input" min="0" max="59"></div>`;
+      }
+      ['timer-min', 'timer-sec'].forEach(id => $(id).addEventListener('change', onTimerInputChange));
+      updateTimerView();
+    }
+    function updateTimerView() {
+      const m = $('timer-min'), s = $('timer-sec');
+      if (m && document.activeElement !== m) m.value = String(Math.floor(T.remaining / 60)).padStart(2, '0');
+      if (s && document.activeElement !== s) s.value = String(T.remaining % 60).padStart(2, '0');
+      [m, s].forEach(el => { if (el) el.readOnly = timerRunning(); });
+      if (S.analogTimer) drawAnalogTimer();
+    }
+    function onTimerInputChange() {
+      if (timerRunning()) return;
+      const mm = Math.max(0, parseInt($('timer-min').value) || 0), ss = clampNum(parseInt($('timer-sec').value) || 0, 0, 59);
+      T.total = T.remaining = mm * 60 + ss; S.timerTotal = T.total; save();
+      stopTimerFlash(); $('timer-btn').innerText = 'Starta'; updateTimerView();
+    }
+    function setTimerPreset(min) {
+      clearInterval(T.iv); T.iv = null; stopTimerFlash();
+      T.total = T.remaining = min * 60; S.timerTotal = T.total; save();
+      $('timer-btn').innerText = 'Starta'; updateTimerView();
+    }
+    function toggleTimer() {
+      const btn = $('timer-btn');
+      if (timerRunning()) {
+        clearInterval(T.iv); T.iv = null;
+        T.remaining = Math.max(0, Math.ceil((T.endAt - Date.now()) / 1000));
+        btn.innerText = 'Fortsätt';
+      } else {
+        const ae = document.activeElement; if (ae && (ae.id === 'timer-min' || ae.id === 'timer-sec')) { ae.blur(); onTimerInputChange(); }
+        if (T.remaining <= 0) T.remaining = T.total;
+        if (T.remaining <= 0) return;
+        stopTimerFlash(); getCtx();
+        T.endAt = Date.now() + T.remaining * 1000;
+        T.iv = setInterval(timerTick, 200); btn.innerText = 'Pausa';
+      }
+      updateTimerView();
+    }
+    // Räknar mot en sluttid – timern blir rätt även om fliken legat i bakgrunden
+    function timerTick() {
+      const r = Math.max(0, Math.ceil((T.endAt - Date.now()) / 1000));
+      if (r !== T.remaining) { T.remaining = r; updateTimerView(); }
+      if (r <= 0) timerFinished();
+    }
+    function timerFinished() {
+      clearInterval(T.iv); T.iv = null; T.remaining = 0;
+      $('timer-btn').innerText = 'Starta'; updateTimerView();
+      $('w-timer').classList.add('timer-done'); chime();
+      const fading = S.autoDuck && Music.playing; if (fading) musicStop(3);
+      toast('⏰ Tiden är ute!' + (fading ? ' Musiken tonas ner.' : ''), 5000);
+      clearTimeout(T.doneTO); T.doneTO = setTimeout(stopTimerFlash, 15000);
+    }
+    function stopTimerFlash() { $('w-timer').classList.remove('timer-done'); }
+    function resetTimer() { clearInterval(T.iv); T.iv = null; T.remaining = T.total; stopTimerFlash(); $('timer-btn').innerText = 'Starta'; updateTimerView(); }
+
+    function prepCanvas(cv) {
+      const rect = cv.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const dim = Math.max(60, Math.min(rect.width, rect.height) || 160);
+      cv.width = dim * dpr; cv.height = dim * dpr;
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, dim, dim);
+      return { ctx, dim };
+    }
+    function drawAnalogTimer() {
+      const cv = $('analog-timer-canvas'); if (!cv) return;
+      const { ctx, dim } = prepCanvas(cv), r = dim / 2, R = r - 6;
+      const accent = cssVar('--accent'), main = cssVar('--text-main'), muted = cssVar('--text-muted');
+      ctx.beginPath(); ctx.arc(r, r, R, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(127,127,127,0.12)'; ctx.fill();
+      ctx.strokeStyle = main; ctx.lineWidth = Math.max(2, dim * 0.02); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        ctx.beginPath(); ctx.moveTo(r + Math.sin(a) * R * 0.86, r - Math.cos(a) * R * 0.86); ctx.lineTo(r + Math.sin(a) * R * 0.97, r - Math.cos(a) * R * 0.97);
+        ctx.strokeStyle = muted; ctx.lineWidth = Math.max(1.5, dim * 0.012); ctx.stroke();
+      }
+      if (T.total > 0 && T.remaining > 0) {
+        const end = -0.5 * Math.PI + (T.remaining / T.total) * 2 * Math.PI;
+        ctx.beginPath(); ctx.moveTo(r, r); ctx.arc(r, r, R * 0.84, -0.5 * Math.PI, end, false); ctx.closePath();
+        ctx.fillStyle = accent; ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(r, r, Math.max(4, dim * 0.03), 0, 2 * Math.PI); ctx.fillStyle = main; ctx.fill();
+    }
+
+    /* ================= KLOCKA ================= */
+    function toggleClockType() { S.analogClock = !S.analogClock; save(); renderClock(); }
+    function renderClock() {
+      const c = $('clock-display-container');
+      c.innerHTML = S.analogClock
+        ? '<div class="timer-canvas-box"><canvas id="analog-clock-canvas" style="width:100%; height:100%;"></canvas></div><div class="clock-date" id="clock-date"></div>'
+        : '<div class="digital-clock" id="digital-clock"></div><div class="clock-date" id="clock-date"></div>';
+      $('clock-type-btn').innerText = S.analogClock ? 'Digital' : 'Analog';
+      updateClock();
+    }
+    function updateClock() {
+      const now = new Date(), d = $('clock-date');
+      if (d) d.textContent = now.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (S.analogClock) drawAnalogClock(now);
+      else { const dc = $('digital-clock'); if (dc) dc.textContent = now.toLocaleTimeString('sv-SE'); }
+    }
+    function drawAnalogClock(now) {
+      const cv = $('analog-clock-canvas'); if (!cv) return;
+      const { ctx, dim } = prepCanvas(cv), r = dim / 2, R = r - 6;
+      const accent = cssVar('--accent'), main = cssVar('--text-main'), muted = cssVar('--text-muted');
+      ctx.beginPath(); ctx.arc(r, r, R, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(127,127,127,0.12)'; ctx.fill();
+      ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, dim * 0.02); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        ctx.beginPath(); ctx.moveTo(r + Math.sin(a) * (r - dim * 0.1), r - Math.cos(a) * (r - dim * 0.1)); ctx.lineTo(r + Math.sin(a) * (r - dim * 0.04), r - Math.cos(a) * (r - dim * 0.04));
+        ctx.strokeStyle = main; ctx.lineWidth = Math.max(1.5, dim * 0.015); ctx.stroke();
+      }
+      const h = now.getHours() % 12, m = now.getMinutes(), s = now.getSeconds();
+      const hand = (ang, len, color, width) => { ctx.beginPath(); ctx.moveTo(r, r); ctx.lineTo(r + Math.sin(ang) * r * len, r - Math.cos(ang) * r * len); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.stroke(); };
+      hand(h * Math.PI / 6 + m * Math.PI / 360, 0.5, main, Math.max(3, dim * 0.025));
+      hand(m * Math.PI / 30 + s * Math.PI / 1800, 0.7, muted, Math.max(2, dim * 0.018));
+      hand(s * Math.PI / 30, 0.8, accent, Math.max(1.5, dim * 0.012));
+      ctx.beginPath(); ctx.arc(r, r, Math.max(3, dim * 0.025), 0, 2 * Math.PI); ctx.fillStyle = accent; ctx.fill();
+    }
+
+    /* ================= KLASSER, NÄRVARO, SLUMPA ================= */
+    function cls() { return S.classes.find(c => c.id === S.activeClassId) || S.classes[0]; }
+    function presentStudents() {
+      const c = cls();
+      if (c.absentDate !== todayStr()) { c.absent = []; c.absentDate = todayStr(); }
+      return c.students.filter(s => !c.absent.includes(s));
+    }
+    function renderClassSelect() {
+      const sel = $('class-select');
+      sel.innerHTML = S.classes.map(c => `<option value="${c.id}">${esc(c.name || 'Namnlös klass')}</option>`).join('');
+      sel.value = cls().id;
+      $('present-count').textContent = `${presentStudents().length}/${cls().students.length}`;
+      $('norepeat').checked = S.noRepeat;
+    }
+    function setActiveClass(id) { S.activeClassId = id; save(); renderClassSelect(); $('random-result').innerHTML = `<span style="color:var(--text-muted); font-size:16px;">${esc(cls().name)} vald</span>`; }
+    function setNoRepeat(on) { S.noRepeat = on; if (!on) cls().drawn = []; save(); }
+    function openAttendance() { renderAttendance(); openModal('attendance-modal'); }
+    function renderAttendance() {
+      presentStudents(); const c = cls();
+      $('att-grid').innerHTML = c.students.length
+        ? c.students.map((s, i) => `<button class="att-chip ${c.absent.includes(s) ? 'absent' : ''}" onclick="toggleAbsent(${i})">${esc(s)}</button>`).join('')
+        : '<p class="hint">Klassen har inga elever än. Lägg till under ⚙️ Inställningar.</p>';
+    }
+    function toggleAbsent(i) {
+      const c = cls(), name = c.students[i];
+      c.absent = c.absent.includes(name) ? c.absent.filter(n => n !== name) : [...c.absent, name];
+      c.absentDate = todayStr(); save(); renderAttendance(); renderClassSelect();
+    }
+    function allPresent() { cls().absent = []; save(); renderAttendance(); renderClassSelect(); }
+
+    let rolling = false;
+    function pickStudent() {
+      if (rolling) return;
+      const pres = presentStudents(), c = cls();
+      if (!pres.length) return toast('Inga elever att dra – lägg till elever under ⚙️ Inställningar');
+      const count = clampNum(parseInt($('student-count').value) || 1, 1, pres.length);
+      let picked = [], restarted = false;
+      if (S.noRepeat) {
+        c.drawn = c.drawn.filter(n => pres.includes(n));
+        while (picked.length < count) {
+          let pool = pres.filter(n => !c.drawn.includes(n) && !picked.includes(n));
+          if (!pool.length) { c.drawn = []; restarted = true; pool = pres.filter(n => !picked.includes(n)); if (!pool.length) break; }
+          const n = pool[Math.floor(Math.random() * pool.length)]; picked.push(n); c.drawn.push(n);
+        }
+        save();
+      } else picked = shuffle(pres).slice(0, count);
+      const left = S.noRepeat ? pres.filter(n => !c.drawn.includes(n)).length : null;
+      const sub = (restarted ? 'Alla har dragits – ny omgång startad. ' : '') + (left !== null ? `${left} kvar i omgången` : '');
+      const box = $('random-result');
+      const show = () => {
+        box.innerHTML = count === 1
+          ? `<div class="big-result">👤 ${esc(picked[0])}</div><div class="result-sub">${esc(sub)}</div>`
+          : `<div style="font-size:clamp(16px, 5cqw, 28px); font-weight:800;">👥 ${picked.map(esc).join(', ')}</div><div class="result-sub">${esc(sub)}</div>`;
+      };
+      if (count === 1 && pres.length > 1) {
+        rolling = true; let i = 0;
+        const iv = setInterval(() => {
+          box.innerHTML = `<div class="big-result rolling">👤 ${esc(pres[Math.floor(Math.random() * pres.length)])}</div>`;
+          if (++i >= 12) { clearInterval(iv); rolling = false; show(); }
+        }, 70);
+      } else show();
+    }
+    // Jämna grupper: storlekarna skiljer sig högst en person
+    function makeGroups() {
+      const pres = shuffle(presentStudents());
+      if (!pres.length) return toast('Inga elever att dela in – lägg till elever under ⚙️ Inställningar');
+      const size = clampNum(parseInt($('group-size').value) || 3, 1, pres.length);
+      const n = Math.ceil(pres.length / size), groups = Array.from({ length: n }, () => []);
+      pres.forEach((s, i) => groups[i % n].push(s));
+      $('random-result').innerHTML = '<div style="width:100%; display:flex; flex-direction:column; gap:6px; max-height:100%; overflow-y:auto; padding:4px;">' +
+        groups.map((g, i) => `<div class="group-card"><strong>Grupp ${i + 1}:</strong> ${g.map(esc).join(', ')}</div>`).join('') + '</div>';
+    }
+    function rollDice() { $('random-result').innerHTML = `<div class="big-result">🎲 ${Math.floor(Math.random() * 6) + 1}</div>`; }
+    function flipCoin() { $('random-result').innerHTML = `<div class="big-result">${Math.random() < 0.5 ? '🪙 Krona' : '🪙 Klave'}</div>`; }
+    function randomNumber() {
+      let min = parseInt($('rand-min').value), max = parseInt($('rand-max').value);
+      if (isNaN(min)) min = 1; if (isNaN(max)) max = 100; if (min > max) [min, max] = [max, min];
+      $('random-result').innerHTML = `<div class="big-result">🎯 ${Math.floor(Math.random() * (max - min + 1)) + min}</div>`;
+    }
+
+    /* ================= PLANERING ================= */
+    function plan() { return S.plans.find(p => p.id === S.activePlanId) || S.plans[0]; }
+    function renderPlans() {
+      const p = plan(); S.activePlanId = p.id;
+      let shown = [...S.plans].sort((a, b) => b.updated - a.updated).slice(0, 5);
+      if (!shown.includes(p)) shown[shown.length - 1] = p;
+      shown.sort((a, b) => a.created - b.created);
+      $('postit-container').innerHTML = shown.map(x => `<button class="postit-chip ${x.id === p.id ? 'active' : ''}" onclick="loadPlan('${x.id}')">📌 ${esc(x.title)}</button>`).join('') +
+        (S.plans.length > 5 ? `<button class="postit-chip more" onclick="openLibrary()">+${S.plans.length - 5} fler</button>` : '');
+      $('active-postit-title').textContent = '📝 ' + p.title;
+      const ta = $('memo-text'); if (ta.value !== (p.text || '')) ta.value = p.text || '';
+      adjustMemoFontSize();
+    }
+    function loadPlan(id) { S.activePlanId = id; save(); renderPlans(); }
+    function newPlan() {
+      const d = new Date().toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+      const p = { id: uid(), title: `Planering ${d}`, text: '', created: Date.now(), updated: Date.now() };
+      S.plans.push(p); S.activePlanId = p.id; save(); renderPlans(); $('memo-text').focus();
+    }
+    function duplicatePlan(id) {
+      const src = S.plans.find(p => p.id === id); if (!src) return;
+      const p = Object.assign({}, src, { id: uid(), title: 'Kopia av ' + src.title, created: Date.now(), updated: Date.now() });
+      S.plans.push(p); S.activePlanId = p.id; save(); renderPlans(); renderLibrary(); toast('Kopia skapad ✓');
+    }
+    function deletePlan(id) {
+      const p = S.plans.find(x => x.id === id); if (!p) return;
+      if (!confirm(`Radera "${p.title}"? Det går inte att ångra.`)) return;
+      S.plans = S.plans.filter(x => x.id !== id);
+      if (!S.plans.length) S.plans = [{ id: uid(), title: 'Ny planering', text: '', created: Date.now(), updated: Date.now() }];
+      if (S.activePlanId === id) S.activePlanId = [...S.plans].sort((a, b) => b.updated - a.updated)[0].id;
+      save(); renderPlans(); renderLibrary();
+    }
+    function renameCurrentPlan() {
+      const p = plan(), t = prompt('Nytt namn på planeringen:', p.title);
+      if (t && t.trim()) { p.title = t.trim(); p.updated = Date.now(); planDirty = true; save(); renderPlans(); }
+    }
+    function onMemoChange() {
+      const p = plan(); p.text = $('memo-text').value; p.updated = Date.now();
+      planDirty = true; save(); adjustMemoFontSize();
+    }
+    const EMOJI_GROUPS = [
+      { id: 'struktur', name: '📋 Struktur', items: [['🎒','Samling'],['🪑','Sätt dig'],['🚶','Gå'],['🛑','Stopp'],['⏰','Tid'],['⏳','Vänta'],['➡️','Nästa'],['🔁','Igen'],['✅','Klart'],['❌','Inte nu'],['❓','Fråga'],['🙋','Räck upp handen'],['👀','Titta'],['👂','Lyssna'],['🧹','Städa'],['🗑️','Släng'],['🚻','Toalett'],['💧','Vatten'],['🧘','Lugn paus'],['⭐','Bra jobbat']] },
+      { id: 'amnen', name: '📚 Ämnen', items: [['🔢','Matematik'],['➕','Plus'],['➖','Minus'],['✖️','Gånger'],['➗','Delat med'],['📏','Mäta'],['📐','Geometri'],['🕐','Klockan'],['💰','Pengar'],['🇸🇪','Svenska'],['🔤','Bokstäver'],['🇬🇧','Engelska'],['🗺️','Geografi'],['🌍','Världen'],['🏛️','Historia'],['🕊️','Religion'],['⚖️','Samhällskunskap'],['🔬','NO'],['🌱','Biologi'],['🧪','Kemi'],['🧲','Fysik'],['⚙️','Teknik'],['🤖','Programmering'],['🎨','Bild'],['🎵','Musik'],['⚽','Idrott'],['🍳','Hemkunskap'],['🧵','Textilslöjd'],['🪚','Trä- och metallslöjd']] },
+      { id: 'aktivitet', name: '✏️ Aktivitet', items: [['📖','Läsa'],['✍️','Skriva'],['✏️','Penna'],['🖍️','Färglägga'],['✂️','Klippa'],['🧩','Pussel'],['🎲','Spel'],['💻','Dator'],['📱','Lärplatta'],['🎧','Lyssna'],['🎬','Film'],['📝','Prov'],['📋','Uppgift'],['📓','Arbetsbok'],['🔍','Undersöka'],['🧠','Tänka'],['💡','Idé'],['🎤','Redovisa'],['👥','Grupparbete'],['🤝','Arbeta i par'],['🧍','Arbeta själv'],['🗣️','Diskutera']] },
+      { id: 'dagen', name: '☀️ Skoldagen', items: [['☀️','God morgon'],['📅','Datum'],['🌦️','Väder'],['🍎','Fruktstund'],['🥪','Mellanmål'],['🍽️','Lunch'],['🌳','Rast'],['⛹️','Gympa'],['🚿','Dusch'],['🧥','Ytterkläder'],['👟','Skor'],['📚','Bibliotek'],['🚌','Utflykt'],['🎉','Fest'],['🎂','Födelsedag'],['🧑‍🏫','Lärare'],['👩‍⚕️','Skolsköterska'],['🏠','Hemgång']] },
+      { id: 'kanslor', name: '😊 Känslor', items: [['🤫','Tyst'],['💬','Viska'],['🗣️','Prata'],['😊','Glad'],['😐','Okej'],['😟','Orolig'],['😢','Ledsen'],['😡','Arg'],['😴','Trött'],['🤔','Fundersam'],['😮','Förvånad'],['💪','Kämpa'],['❤️','Snäll'],['🙏','Tack'],['👍','Bra'],['🌈','Alla är olika']] }
+    ];
+    function renderEmojiPanel() {
+      const cur = EMOJI_GROUPS.find(g => g.id === S.emojiCat) || EMOJI_GROUPS[0];
+      $('emoji-cats').innerHTML = EMOJI_GROUPS.map(g => `<button class="emoji-cat ${g.id === cur.id ? 'active' : ''}" onclick="setEmojiCat('${g.id}')">${g.name}</button>`).join('');
+      $('emoji-grid').innerHTML = cur.items.map(([e, t]) => `<button class="emoji-btn" title="${esc(t)}" onclick="insertEmoji('${e}')">${e}</button>`).join('');
+      $('emoji-panel').classList.toggle('collapsed', S.emojiOpen === false);
+      $('emoji-toggle-btn').classList.toggle('active', S.emojiOpen !== false);
+    }
+    function setEmojiCat(id) { S.emojiCat = id; save(); renderEmojiPanel(); }
+    function toggleEmojiPanel() { S.emojiOpen = S.emojiOpen === false; save(); renderEmojiPanel(); adjustMemoFontSize(); }
+    function insertEmoji(symbol) {
+      const ta = $('memo-text'), start = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, start) + symbol + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = start + symbol.length; ta.focus(); onMemoChange();
+    }
+    function adjustMemoFontSize() {
+      const ta = $('memo-text'), w = $('w-memo'); if (!ta || !w) return;
+      const rect = w.getBoundingClientRect(), len = ta.value.length;
+      let size = Math.max(14, Math.min(rect.width, rect.height) * 0.1);
+      if (len > 30) size *= 0.85; if (len > 80) size *= 0.75; if (len > 140) size *= 0.65;
+      ta.style.fontSize = Math.max(13, Math.round(size)) + 'px';
+    }
+    function openLibrary() { $('lib-search').value = ''; renderLibrary(); openModal('library-modal'); }
+    function renderLibrary() {
+      const q = $('lib-search').value.trim().toLowerCase();
+      const list = [...S.plans].sort((a, b) => b.updated - a.updated).filter(p => !q || p.title.toLowerCase().includes(q) || (p.text || '').toLowerCase().includes(q));
+      $('lib-list').innerHTML = list.length ? list.map(p => `
+        <div class="lib-row ${p.id === S.activePlanId ? 'active' : ''}">
+          <div class="lib-info" onclick="loadPlan('${p.id}'); closeModal('library-modal');">
+            <div class="lib-title">📌 ${esc(p.title)}</div>
+            <div class="lib-meta">Ändrad ${esc(fmtDate(p.updated))}</div>
+            <div class="lib-snip">${esc((p.text || '').replace(/\s+/g, ' ').slice(0, 90)) || '<i>Tom</i>'}</div>
+          </div>
+          <button class="btn btn-compact" title="Gör en kopia" onclick="duplicatePlan('${p.id}')">⧉ Kopiera</button>
+          <button class="btn btn-compact" title="Skriv ut / spara som PDF" onclick="printPlan('${p.id}')">🖨️</button>
+          <button class="btn btn-compact btn-danger" title="Radera" onclick="deletePlan('${p.id}')">🗑️</button>
+        </div>`).join('') : '<p class="hint">Inga planeringar hittades.</p>';
+    }
+    function printPlan(id) {
+      const p = S.plans.find(x => x.id === id); if (!p) return;
+      const f = document.createElement('iframe'); f.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;';
+      document.body.appendChild(f);
+      const d = f.contentDocument; d.open();
+      d.write(`<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>${esc(p.title)}</title><style>body{font-family:Lexend,system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:28px;margin:0 0 4px}.d{color:#64748b;margin-bottom:20px}.t{white-space:pre-wrap;font-size:20px;line-height:1.5}a{color:#0284c7;word-break:break-all}</style></head><body><h1>${esc(p.title)}</h1><div class="d">${esc(fmtDate(p.updated))}</div><div class="t">${esc(p.text) || '<i>(tom)</i>'}</div></body></html>`);
+      d.close();
+      setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1500); }, 300);
+    }
+
+    /* ================= INSTÄLLNINGAR ================= */
+    let editClassId = null;
+    function openSettings() {
+      $('theme-select').value = S.theme; $('app-title-input').value = S.title; $('autoduck').checked = S.autoDuck;
+      editClassId = S.activeClassId; renderClassEditor(); updateSetupDropdown(); renderBackupInfo(); applyLock();
+      openModal('settings-modal');
+    }
+    function renderClassEditor() {
+      if (!S.classes.some(c => c.id === editClassId)) editClassId = S.activeClassId;
+      const sel = $('settings-class-select');
+      sel.innerHTML = S.classes.map(c => `<option value="${c.id}">${esc(c.name || 'Namnlös klass')} (${c.students.length})</option>`).join('');
+      sel.value = editClassId;
+      const c = S.classes.find(x => x.id === editClassId);
+      $('class-name-input').value = c.name; $('class-list-input').value = c.students.join('\n');
+    }
+    function onClassEdit() {
+      const c = S.classes.find(x => x.id === editClassId); if (!c) return;
+      c.name = $('class-name-input').value;
+      c.students = $('class-list-input').value.split('\n').map(s => s.trim()).filter(Boolean);
+      c.drawn = c.drawn.filter(n => c.students.includes(n)); c.absent = c.absent.filter(n => c.students.includes(n));
+      const opt = $('settings-class-select').selectedOptions[0]; if (opt) opt.textContent = `${c.name || 'Namnlös klass'} (${c.students.length})`;
+      save(); renderClassSelect();
+    }
+    function addClass() {
+      const c = { id: uid(), name: `Klass ${S.classes.length + 1}`, students: [], absent: [], absentDate: '', drawn: [] };
+      S.classes.push(c); editClassId = c.id; S.activeClassId = c.id; save(); renderClassEditor(); renderClassSelect();
+      $('class-name-input').focus(); $('class-name-input').select();
+    }
+    function deleteClass() {
+      if (S.classes.length <= 1) return toast('Det måste finnas minst en klass');
+      const c = S.classes.find(x => x.id === editClassId);
+      if (!confirm(`Ta bort ${c.name || 'klassen'} och dess elevlista?`)) return;
+      S.classes = S.classes.filter(x => x.id !== c.id);
+      if (S.activeClassId === c.id) S.activeClassId = S.classes[0].id;
+      editClassId = S.activeClassId; save(); renderClassEditor(); renderClassSelect();
+    }
+    function updateSetupDropdown() {
+      $('setup-select').innerHTML = '<option value="">-- Välj sparat paket --</option>' +
+        Object.keys(S.setups).map(n => `<option value="${esc(n)}">${S.setups[n].bg || S.setups[n].planId ? '📦 ' : ''}${esc(n)}</option>`).join('');
+    }
+    function saveCurrentSetup() {
+      const name = $('setup-name-input').value.trim();
+      if (!name) return toast('Skriv ett namn på paketet först');
+      const pkg = { layout: getLayout() };
+      if ($('setup-full').checked) {
+        pkg.planId = S.activePlanId; pkg.bg = Object.assign({}, S.bg); pkg.theme = S.theme;
+        pkg.music = Music.playing ? (Music.playing.kind === 'list' ? { kind: 'list' } : { kind: Music.playing.kind, mood: Music.playing.mood }) : null;
+      }
+      S.setups[name] = pkg; save(); $('setup-name-input').value = ''; updateSetupDropdown(); $('setup-select').value = name;
+      toast(`"${name}" sparat ✓`);
+    }
+    function loadSelectedSetup() {
+      const name = $('setup-select').value, pkg = S.setups[name]; if (!pkg) return;
+      if (pkg.layout) applyLayout(pkg.layout);
+      if (pkg.theme) changeTheme(pkg.theme);
+      if (pkg.bg) setBg(pkg.bg.type, pkg.bg.id);
+      if (pkg.planId && S.plans.some(p => p.id === pkg.planId)) loadPlan(pkg.planId);
+      if ('music' in pkg) { if (pkg.music) musicStart(pkg.music.kind, pkg.music.kind === 'list' ? { index: 0 } : { mood: pkg.music.mood }); else musicStop(); }
+      saveLayout(); closeModal('settings-modal'); toast(`"${name}" laddat`);
+    }
+    function deleteSelectedSetup() {
+      const name = $('setup-select').value; if (!name || !S.setups[name]) return;
+      if (confirm(`Ta bort "${name}"?`)) { delete S.setups[name]; save(); updateSetupDropdown(); }
+    }
+
+    /* ================= SÄKERHETSKOPIA ================= */
+    function renderBackupInfo() { $('backup-info').textContent = S.lastBackup ? 'Senaste export: ' + fmtDate(S.lastBackup) : 'Ingen säkerhetskopia exporterad ännu.'; }
+    const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+    function dataURLToBlob(u) {
+      const [head, data] = u.split(','), mime = (head.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      const bin = atob(data), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+    async function exportSettings() {
+      save(true);
+      const data = { app: 'klassrummet', version: 60, exported: Date.now(), state: S };
+      if ($('export-media').checked) {
+        toast('Packar bilder och musik…');
+        try { const all = await DB.all(); data.media = await Promise.all(all.map(async m => ({ id: m.id, kind: m.kind, name: m.name, added: m.added, data: await blobToDataURL(m.blob) }))); }
+        catch (e) { toast('Kunde inte ta med bilder och musik'); }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      a.download = `klassrummet-backup-${todayStr()}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      S.lastBackup = Date.now(); save(); renderBackupInfo();
+    }
+    async function importSettings(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        let ns;
+        if (data.state) {
+          ns = normalizeState(data.state);
+          if (Array.isArray(data.media)) for (const m of data.media) await DB.put({ id: m.id, kind: m.kind, name: m.name, added: m.added || Date.now(), blob: dataURLToBlob(m.data) });
+        } else {
+          // Fil från den gamla versionen
+          ns = DEFAULT_STATE();
+          const map = { my_title: data.title, my_theme: data.theme, my_class_list: data.classList, my_postits: data.postIts, my_setups: data.setups, my_layout: data.layout };
+          migrateOld(ns, k => map[k] || null); ns = normalizeState(ns);
+        }
+        if (!confirm('Detta ersätter nuvarande inställningar och planeringar på den här datorn. Fortsätta?')) return;
+        S = ns; save(true);
+        toast('Importerat! Laddar om…'); setTimeout(() => location.reload(), 900);
+      } catch (e) { toast('Kunde inte läsa filen.'); }
+      finally { ev.target.value = ''; }
+    }
+    function backupReminder() {
+      const hasContent = S.plans.some(p => (p.text || '').trim());
+      const since = Date.now() - (S.lastBackup || S.firstUse || Date.now());
+      if (hasContent && since > 30 * 24 * 3600 * 1000) setTimeout(() => toast('💾 Tips: exportera en säkerhetskopia under ⚙️ Inställningar', 6000), 3000);
+    }
+
+    /* ================= START ================= */
+    document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) closeModal(m.id); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.active').forEach(m => closeModal(m.id)); });
+
+    function init() {
+      captureDefaults();
+      $('app-title').innerText = S.title; document.title = S.title;
+      changeTheme(S.theme, false);
+      initWidgets();
+      if (S.layout) applyLayout(S.layout); else fitLayout(null);
+      applyLock();
+      renderClock(); setInterval(updateClock, 1000);
+      renderTimerDisplay();
+      renderClassSelect();
+      setMode(S.workMode, false); setTrafficLight(S.traffic, false);
+      setupCanvas(); updateCanvasBgSize();
+      renderPlans(); renderEmojiPanel();
+      renderMoodGrid(); $('music-vol').value = Math.round(S.musicVolume * 100); updateMusicUI();
+      $('mic-sens').value = S.micSens; $('mic-traffic').checked = S.micTraffic;
+      applyBg(); setupSlideshow(); loadPlaylist();
+      const ro = new ResizeObserver(() => { saveLayout(); refreshVisuals(); });
+      document.querySelectorAll('.widget').forEach(w => ro.observe(w));
+      window.addEventListener('resize', () => { fitLayout(null); refreshVisuals(); });
+      save();
+      backupReminder();
+    }
+    init();
+  </script>
+</body>
+</html>
